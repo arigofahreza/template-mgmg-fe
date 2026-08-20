@@ -78,7 +78,7 @@ export function EmailPreview({ html, subject = 'Email Preview', fromName = 'Send
             ref={iframeRef}
             title="Email preview"
             className="w-full h-full min-h-[400px] border-0"
-            sandbox="allow-same-origin"
+            sandbox=""
           />
         </div>
       </div>

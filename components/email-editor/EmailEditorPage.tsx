@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
+import { emailTemplateSchema } from '@/lib/validations/email-template'
 import type { editor } from 'monaco-editor'
 import { ArrowLeft, Save, Eye, SendHorizontal, Columns2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -21,14 +22,14 @@ import { toast } from 'sonner'
 import { useTheme } from 'next-themes'
 import Link from 'next/link'
 
-const emailSchema = z.object({
-  name: z.string().min(1, 'Template name is required'),
-  subject: z.string().min(1, 'Subject is required'),
-  fromName: z.string().optional(),
-  fromEmail: z.string().email('Enter a valid email').optional().or(z.literal('')),
-  previewText: z.string().optional(),
+const formSchema = emailTemplateSchema.pick({
+  name: true,
+  subject: true,
+  fromName: true,
+  fromEmail: true,
+  previewText: true,
 })
-type EmailFormData = z.infer<typeof emailSchema>
+type EmailFormData = z.infer<typeof formSchema>
 
 interface EmailEditorPageProps {
   templateId?: string
@@ -46,7 +47,7 @@ export function EmailEditorPage({ templateId }: EmailEditorPageProps) {
   const [activeTab, setActiveTab] = useState<'editor' | 'preview'>('editor')
 
   const { register, handleSubmit, watch, formState: { errors } } = useForm<EmailFormData>({
-    resolver: zodResolver(emailSchema),
+    resolver: zodResolver(formSchema),
     defaultValues: {
       name: existing?.name ?? '',
       subject: existing?.subject ?? '',
@@ -73,6 +74,10 @@ export function EmailEditorPage({ templateId }: EmailEditorPageProps) {
   }, [])
 
   const saveTemplate = async (status: 'draft' | 'active') => {
+    if (!html.trim()) {
+      toast.error('HTML content is required')
+      return
+    }
     return new Promise<void>((resolve, reject) => {
       handleSubmit((data) => {
         setIsSaving(true)

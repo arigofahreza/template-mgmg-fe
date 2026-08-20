@@ -1,13 +1,12 @@
 'use client'
 
-import { Search, Filter, SlidersHorizontal, LayoutGrid, List } from 'lucide-react'
+import { Search, Filter, SlidersHorizontal } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from '@/components/ui/select'
 import { TemplateStatus } from '@/lib/store/types'
-import { cn } from '@/lib/utils'
 
 interface TemplateToolbarProps {
   search: string
@@ -16,14 +15,12 @@ interface TemplateToolbarProps {
   onStatusFilterChange: (v: TemplateStatus | 'all') => void
   sortBy: 'updatedAt' | 'name'
   onSortByChange: (v: 'updatedAt' | 'name') => void
-  view: 'table' | 'grid'
-  onViewChange: (v: 'table' | 'grid') => void
   count: number
 }
 
 export function TemplateToolbar({
   search, onSearchChange, statusFilter, onStatusFilterChange,
-  sortBy, onSortByChange, view, onViewChange, count,
+  sortBy, onSortByChange, count,
 }: TemplateToolbarProps) {
   return (
     <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
@@ -61,22 +58,6 @@ export function TemplateToolbar({
           </SelectContent>
         </Select>
 
-        <div className="flex items-center border border-border rounded-md overflow-hidden">
-          <button
-            onClick={() => onViewChange('table')}
-            className={cn('h-8 w-8 flex items-center justify-center transition-colors', view === 'table' ? 'bg-muted text-foreground' : 'text-muted-foreground hover:text-foreground')}
-            aria-label="Table view"
-          >
-            <List className="h-3.5 w-3.5" />
-          </button>
-          <button
-            onClick={() => onViewChange('grid')}
-            className={cn('h-8 w-8 flex items-center justify-center transition-colors', view === 'grid' ? 'bg-muted text-foreground' : 'text-muted-foreground hover:text-foreground')}
-            aria-label="Grid view"
-          >
-            <LayoutGrid className="h-3.5 w-3.5" />
-          </button>
-        </div>
       </div>
       <p className="text-xs text-muted-foreground sm:ml-auto">{count} template{count !== 1 ? 's' : ''}</p>
     </div>

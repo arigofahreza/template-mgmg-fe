@@ -17,7 +17,6 @@ export default function WhatsAppTemplatesPage() {
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState<TemplateStatus | 'all'>('all')
   const [sortBy, setSortBy] = useState<'updatedAt' | 'name'>('updatedAt')
-  const [view, setView] = useState<'table' | 'grid'>('table')
 
   const filtered = useMemo(() => {
     let list = [...state.whatsappTemplates]
@@ -70,7 +69,6 @@ export default function WhatsAppTemplatesPage() {
         search={search} onSearchChange={setSearch}
         statusFilter={statusFilter} onStatusFilterChange={setStatusFilter}
         sortBy={sortBy} onSortByChange={setSortBy}
-        view={view} onViewChange={setView}
         count={filtered.length}
       />
 

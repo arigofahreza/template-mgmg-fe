@@ -18,7 +18,6 @@ export default function SMSTemplatesPage() {
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState<TemplateStatus | 'all'>('all')
   const [sortBy, setSortBy] = useState<'updatedAt' | 'name'>('updatedAt')
-  const [view, setView] = useState<'table' | 'grid'>('table')
 
   const filtered = useMemo(() => {
     let list = [...state.smsTemplates]
@@ -88,8 +87,6 @@ export default function SMSTemplatesPage() {
         onStatusFilterChange={setStatusFilter}
         sortBy={sortBy}
         onSortByChange={setSortBy}
-        view={view}
-        onViewChange={setView}
         count={filtered.length}
       />
 
