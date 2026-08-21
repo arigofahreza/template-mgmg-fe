@@ -1,4 +1,4 @@
-import { CommunicationLog } from '@/lib/store/log-types'
+import { Channel, CommunicationLog } from '@/lib/store/log-types'
 
 const BASE = '2026-08-21T'
 function ts(h: number, m: number, s: number): string {
@@ -149,6 +149,6 @@ export const ALL_MOCK_LOGS: CommunicationLog[] = [
   ...MOCK_EMAIL_LOGS,
 ]
 
-export function getLogsByChannel(channel: 'sms' | 'whatsapp' | 'email'): CommunicationLog[] {
+export function getLogsByChannel(channel: Channel): CommunicationLog[] {
   return ALL_MOCK_LOGS.filter(log => log.channel === channel)
 }
