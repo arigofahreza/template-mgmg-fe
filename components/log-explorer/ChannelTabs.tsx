@@ -17,12 +17,14 @@ interface ChannelTabsProps {
 
 export function ChannelTabs({ channel, onChannelChange }: ChannelTabsProps) {
   return (
-    <div className="flex items-center gap-0 border-b border-border">
+    <div role="tablist" className="flex items-center gap-0 border-b border-border">
       {CHANNELS.map((tab) => {
         const isActive = tab.value === channel
         return (
           <button
             key={tab.value}
+            role="tab"
+            aria-selected={isActive}
             onClick={() => onChannelChange(tab.value)}
             className={cn(
               'relative px-4 py-2.5 text-sm font-medium transition-colors duration-150 cursor-pointer',

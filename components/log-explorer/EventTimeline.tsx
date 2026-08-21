@@ -20,6 +20,8 @@ function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
   )
 }
 
+const SKELETON_HEIGHTS = [45, 72, 38, 85, 60, 28, 91, 55, 40, 78, 33, 67, 50, 82, 25, 70, 42, 88, 35, 65, 48, 79, 31, 57]
+
 interface EventTimelineProps {
   points: TimelinePoint[]
   isLoading: boolean
@@ -34,7 +36,7 @@ export function EventTimeline({ points, isLoading }: EventTimelineProps) {
       {isLoading ? (
         <div className="flex items-end gap-1 h-[80px]">
           {Array.from({ length: 24 }).map((_, i) => (
-            <Skeleton key={i} className="flex-1 rounded-sm" style={{ height: `${20 + Math.random() * 60}%` }} />
+            <Skeleton key={i} className="flex-1 rounded-sm" style={{ height: `${SKELETON_HEIGHTS[i % SKELETON_HEIGHTS.length]}%` }} />
           ))}
         </div>
       ) : (

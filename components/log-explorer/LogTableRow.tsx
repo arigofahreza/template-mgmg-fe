@@ -28,6 +28,8 @@ export function LogTableRow({ log, channel }: LogTableRowProps) {
       <tr
         className="border-b border-border hover:bg-muted/30 transition-colors cursor-pointer"
         onClick={() => setExpanded((v) => !v)}
+        tabIndex={0}
+        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setExpanded((prev) => !prev) } }}
       >
         {/* Expand toggle */}
         <td className="py-2.5 pl-4 pr-2 w-8">
@@ -76,6 +78,7 @@ export function LogTableRow({ log, channel }: LogTableRowProps) {
       <AnimatePresence>
         {expanded && (
           <motion.tr
+            key={log.id + '-detail'}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}

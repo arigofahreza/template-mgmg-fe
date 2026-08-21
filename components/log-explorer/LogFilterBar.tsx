@@ -56,10 +56,6 @@ const PERIOD_LABELS: Record<PeriodFilter, string> = {
 export function LogFilterBar({ channel, filters, onFiltersChange }: LogFilterBarProps) {
   const statusOptions = STATUS_OPTIONS[channel]
 
-  const moreFilters = channel === 'email'
-    ? ['Recipient', 'Provider', 'Subject']
-    : ['Recipient', 'Provider']
-
   return (
     <div className="flex items-center gap-2 flex-wrap">
       {/* Period */}

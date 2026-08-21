@@ -1,3 +1,5 @@
+'use client'
+
 import { cn } from '@/lib/utils'
 import { LogStatus } from '@/lib/store/log-types'
 import { Check, Clock, AlertTriangle, X, Loader2, RefreshCw, Mail, MousePointer } from 'lucide-react'

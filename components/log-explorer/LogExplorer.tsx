@@ -6,7 +6,7 @@ import { staggerContainer, staggerItem } from '@/lib/animations'
 import {
   Channel, LogFilters, LogStatus, PeriodFilter, CommunicationLog, TimelinePoint,
 } from '@/lib/store/log-types'
-import { MOCK_SMS_LOGS, MOCK_WA_LOGS, MOCK_EMAIL_LOGS, getLogsByChannel } from '@/lib/mock-data/communication-logs'
+import { getLogsByChannel } from '@/lib/mock-data/communication-logs'
 
 import { ChannelTabs } from './ChannelTabs'
 import { LogQueryBar } from './LogQueryBar'

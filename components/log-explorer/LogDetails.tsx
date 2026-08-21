@@ -1,3 +1,5 @@
+'use client'
+
 import { CommunicationLog } from '@/lib/store/log-types'
 import { LogPayloadViewer } from './LogPayloadViewer'
 import { LogStatusBadge } from './LogStatusBadge'
