@@ -1,7 +1,6 @@
 'use client'
 
 import { BarChart, Bar, XAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts'
-import { motion } from 'framer-motion'
 import { Skeleton } from '@/components/ui/skeleton'
 import { TimelinePoint } from '@/lib/store/log-types'
 
