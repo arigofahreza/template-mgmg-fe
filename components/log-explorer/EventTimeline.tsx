@@ -1,0 +1,65 @@
+'use client'
+
+import { BarChart, Bar, XAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts'
+import { motion } from 'framer-motion'
+import { Skeleton } from '@/components/ui/skeleton'
+import { TimelinePoint } from '@/lib/store/log-types'
+
+interface CustomTooltipProps {
+  active?: boolean
+  payload?: Array<{ value: number }>
+  label?: string
+}
+
+function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
+  if (!active || !payload?.length) return null
+  return (
+    <div className="bg-popover border border-border rounded-md px-3 py-2 text-xs shadow-md">
+      <p className="font-medium text-foreground mb-0.5">{label}</p>
+      <p className="text-muted-foreground">{payload[0].value} events</p>
+    </div>
+  )
+}
+
+interface EventTimelineProps {
+  points: TimelinePoint[]
+  isLoading: boolean
+}
+
+export function EventTimeline({ points, isLoading }: EventTimelineProps) {
+  const maxCount = Math.max(...points.map((p) => p.count), 1)
+
+  return (
+    <div className="bg-card border border-border rounded-xl p-4">
+      <h3 className="text-sm font-medium text-foreground mb-3">Event Details</h3>
+      {isLoading ? (
+        <div className="flex items-end gap-1 h-[80px]">
+          {Array.from({ length: 24 }).map((_, i) => (
+            <Skeleton key={i} className="flex-1 rounded-sm" style={{ height: `${20 + Math.random() * 60}%` }} />
+          ))}
+        </div>
+      ) : (
+        <ResponsiveContainer width="100%" height={80}>
+          <BarChart data={points} barCategoryGap="20%" margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>
+            <XAxis
+              dataKey="label"
+              tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }}
+              axisLine={false}
+              tickLine={false}
+              interval="preserveStartEnd"
+            />
+            <Tooltip content={<CustomTooltip />} cursor={{ fill: 'hsl(var(--muted))', radius: 2 }} />
+            <Bar dataKey="count" radius={[2, 2, 0, 0]}>
+              {points.map((entry, index) => (
+                <Cell
+                  key={`cell-${index}`}
+                  fill={entry.count > maxCount * 0.7 ? 'hsl(var(--primary))' : 'hsl(var(--primary) / 0.4)'}
+                />
+              ))}
+            </Bar>
+          </BarChart>
+        </ResponsiveContainer>
+      )}
+    </div>
+  )
+}
