@@ -6,7 +6,6 @@ import { ChevronRight } from 'lucide-react'
 import { CommunicationLog, Channel } from '@/lib/store/log-types'
 import { LogStatusBadge } from './LogStatusBadge'
 import { LogDetails } from './LogDetails'
-import { cn } from '@/lib/utils'
 import { truncate } from '@/lib/utils'
 
 function formatTimestamp(ts: string): string {
