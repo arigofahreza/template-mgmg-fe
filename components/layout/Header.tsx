@@ -20,6 +20,7 @@ const segmentMap: Record<string, string> = {
   'email-templates': 'Email Templates',
   'whatsapp-templates': 'WhatsApp Templates',
   'sms-templates': 'SMS Templates',
+  logs: 'Log Explorer',
   new: 'New',
 }
 
@@ -60,10 +61,10 @@ export function Header() {
         <ThemeToggle />
         <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-foreground relative" aria-label="Notifications">
           <Bell className="h-4 w-4" />
-          <span className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-violet-500" />
+          <span className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-primary" />
         </Button>
         <Avatar className="h-7 w-7 ml-1 cursor-pointer">
-          <AvatarFallback className="text-xs bg-violet-100 text-violet-700 dark:bg-violet-900 dark:text-violet-300">AD</AvatarFallback>
+          <AvatarFallback className="text-xs bg-primary/15 text-primary dark:bg-primary/20 dark:text-primary/80">AD</AvatarFallback>
         </Avatar>
       </div>
     </header>

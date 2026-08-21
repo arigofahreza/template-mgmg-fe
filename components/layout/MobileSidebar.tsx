@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Menu, LayoutDashboard, Mail, MessageCircle, Smartphone, LayoutTemplate } from 'lucide-react'
+import { Menu, LayoutDashboard, Mail, MessageCircle, Smartphone, LayoutTemplate, Activity } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet'
 import { cn } from '@/lib/utils'
@@ -13,6 +13,7 @@ const navItems = [
   { href: '/email-templates', label: 'Email Templates', icon: Mail },
   { href: '/whatsapp-templates', label: 'WhatsApp', icon: MessageCircle },
   { href: '/sms-templates', label: 'SMS Templates', icon: Smartphone },
+  { href: '/logs', label: 'Log Explorer', icon: Activity },
 ]
 
 export function MobileSidebar() {
@@ -29,8 +30,8 @@ export function MobileSidebar() {
       <SheetContent side="left" className="w-[240px] p-0">
         <div className="h-[56px] flex items-center px-5 border-b border-border">
           <div className="flex items-center gap-2.5">
-            <div className="h-7 w-7 rounded-lg bg-violet-500 flex items-center justify-center">
-              <LayoutTemplate className="h-3.5 w-3.5 text-white" />
+            <div className="h-7 w-7 rounded-lg bg-primary flex items-center justify-center">
+              <LayoutTemplate className="h-3.5 w-3.5 text-primary-foreground" />
             </div>
             <span className="font-semibold text-sm tracking-tight">TemplateHub</span>
           </div>
@@ -50,7 +51,7 @@ export function MobileSidebar() {
                     : 'text-muted-foreground hover:text-foreground hover:bg-muted/60'
                 )}
               >
-                <item.icon className={cn('h-4 w-4', isActive && 'text-violet-600')} />
+                <item.icon className={cn('h-4 w-4', isActive && 'text-primary')} />
                 {item.label}
               </Link>
             )

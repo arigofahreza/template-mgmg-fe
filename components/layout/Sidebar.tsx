@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { LayoutDashboard, Mail, MessageCircle, Smartphone, LayoutTemplate, Settings, LogOut } from 'lucide-react'
+import { LayoutDashboard, Mail, MessageCircle, Smartphone, LayoutTemplate, Settings, LogOut, Activity } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { motion } from 'framer-motion'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
@@ -14,6 +14,7 @@ const navItems = [
   { href: '/email-templates', label: 'Email Templates', icon: Mail },
   { href: '/whatsapp-templates', label: 'WhatsApp', icon: MessageCircle },
   { href: '/sms-templates', label: 'SMS Templates', icon: Smartphone },
+  { href: '/logs', label: 'Log Explorer', icon: Activity },
 ]
 
 export function Sidebar() {
@@ -24,8 +25,8 @@ export function Sidebar() {
       {/* Logo */}
       <div className="h-[56px] flex items-center px-5 border-b border-border flex-shrink-0">
         <Link href="/dashboard" className="flex items-center gap-2.5 group">
-          <div className="h-7 w-7 rounded-lg bg-violet-500 flex items-center justify-center transition-transform group-hover:scale-105">
-            <LayoutTemplate className="h-3.5 w-3.5 text-white" />
+          <div className="h-7 w-7 rounded-lg bg-primary flex items-center justify-center transition-transform group-hover:scale-105">
+            <LayoutTemplate className="h-3.5 w-3.5 text-primary-foreground" />
           </div>
           <div>
             <p className="font-semibold text-sm tracking-tight leading-none">TemplateHub</p>
@@ -57,10 +58,10 @@ export function Sidebar() {
                   transition={{ type: 'spring', bounce: 0.2, duration: 0.4 }}
                 />
               )}
-              <item.icon className={cn('h-4 w-4 relative z-10 flex-shrink-0', isActive && 'text-violet-600 dark:text-violet-400')} />
+              <item.icon className={cn('h-4 w-4 relative z-10 flex-shrink-0', isActive && 'text-primary')} />
               <span className="relative z-10">{item.label}</span>
               {isActive && (
-                <div className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-4 bg-violet-500 rounded-full" />
+                <div className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-4 bg-primary rounded-full" />
               )}
             </Link>
           )
@@ -76,7 +77,7 @@ export function Sidebar() {
         <Separator className="my-2" />
         <div className="flex items-center gap-3 px-2.5 py-2">
           <Avatar className="h-7 w-7">
-            <AvatarFallback className="text-xs bg-violet-100 text-violet-700 dark:bg-violet-900 dark:text-violet-300">AD</AvatarFallback>
+            <AvatarFallback className="text-xs bg-primary/15 text-primary dark:bg-primary/20 dark:text-primary/80">AD</AvatarFallback>
           </Avatar>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-medium truncate">Admin User</p>
