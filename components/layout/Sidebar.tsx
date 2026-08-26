@@ -3,7 +3,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { LayoutDashboard, Mail, MessageCircle, Smartphone, LogOut, Activity, Zap, Database, MonitorPlay } from 'lucide-react'
+import { LayoutDashboard, LayoutTemplate, LogOut, Activity, Zap, Database, MonitorPlay } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { motion } from 'framer-motion'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
@@ -11,9 +11,7 @@ import { useAuth } from '@/contexts/AuthContext'
 
 const navItems = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/email-templates', label: 'Email Templates', icon: Mail },
-  { href: '/whatsapp-templates', label: 'WhatsApp', icon: MessageCircle },
-  { href: '/sms-templates', label: 'SMS Templates', icon: Smartphone },
+  { href: '/templates', label: 'Templates', icon: LayoutTemplate },
   { href: '/logs', label: 'Log Explorer', icon: Activity },
   { href: '/live-view', label: 'Live View', icon: MonitorPlay },
   { href: '/delivery', label: 'Delivery', icon: Zap },
