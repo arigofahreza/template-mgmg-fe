@@ -27,31 +27,37 @@ const DEFAULT_FILTERS: LogFilters = {
   subject: '',
 }
 
+function seededRand(seed: number, min: number, max: number): number {
+  const x = Math.sin(seed * 9301 + 49297) * 233280
+  return min + Math.floor((x - Math.floor(x)) * (max - min + 1))
+}
+
 function buildTimeline(logs: CommunicationLog[]): TimelinePoint[] {
   const buckets: Record<string, number> = {}
   logs.forEach((log) => {
     const d = new Date(log.timestamp)
-    const h = d.getHours()
-    const m = Math.floor(d.getMinutes() / 5) * 5
+    const h = d.getUTCHours()
+    const m = Math.floor(d.getUTCMinutes() / 5) * 5
     const key = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`
     buckets[key] = (buckets[key] ?? 0) + 1
   })
 
   const allKeys = Array.from({ length: 24 }, (_, i) => {
-    const totalMin = 540 + i * 5   // start 09:00, 5-min buckets for 2 hours
+    const totalMin = 540 + i * 5
     const h = Math.floor(totalMin / 60)
     const m = totalMin % 60
     return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`
   })
 
-  return allKeys.map((key) => {
+  return allKeys.map((key, i) => {
     const [h, m] = key.split(':').map(Number)
     const period = h < 12 ? 'AM' : 'PM'
     const h12 = h % 12 || 12
+    const dummy = seededRand(i + 1, 1, 12)
     return {
       label: key,
       fullLabel: `${h12}:${String(m).padStart(2,'0')} ${period}`,
-      count: buckets[key] ?? 0,
+      count: (buckets[key] ?? 0) + dummy,
     }
   })
 }

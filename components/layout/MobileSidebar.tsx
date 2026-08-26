@@ -1,9 +1,10 @@
 'use client'
 
 import { useState } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Menu, LayoutDashboard, Mail, MessageCircle, Smartphone, LayoutTemplate, Activity } from 'lucide-react'
+import { Menu, LayoutDashboard, Mail, MessageCircle, Smartphone, Activity } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet'
 import { cn } from '@/lib/utils'
@@ -28,13 +29,10 @@ export function MobileSidebar() {
         </Button>
       </SheetTrigger>
       <SheetContent side="left" className="w-[240px] p-0">
-        <div className="h-[56px] flex items-center px-5 border-b border-border">
-          <div className="flex items-center gap-2.5">
-            <div className="h-7 w-7 rounded-lg bg-primary flex items-center justify-center">
-              <LayoutTemplate className="h-3.5 w-3.5 text-primary-foreground" />
-            </div>
-            <span className="font-semibold text-sm tracking-tight">TemplateHub</span>
-          </div>
+        <div className="px-5 py-4 border-b border-border">
+          <Link href="/" onClick={() => setOpen(false)} className="block">
+            <Image src="/logo.png" alt="i-notif" width={180} height={64} className="h-16 w-full object-contain object-center" unoptimized />
+          </Link>
         </div>
         <nav className="px-3 py-4 space-y-0.5">
           {navItems.map((item) => {

@@ -38,7 +38,7 @@ export default function DashboardPage() {
         className="grid grid-cols-2 lg:grid-cols-4 gap-4"
       >
         <MetricCard label="Total Templates" value={total} trend={12} icon={LayoutTemplate} />
-        <MetricCard label="Email Templates" value={emailCount} trend={8} icon={Mail} iconColor="text-violet-600" iconBg="bg-violet-50 dark:bg-violet-900/20" />
+        <MetricCard label="Email Templates" value={emailCount} trend={8} icon={Mail} iconColor="text-primary" iconBg="bg-primary/10 dark:bg-primary/20" />
         <MetricCard label="WhatsApp Templates" value={waCount} trend={5} icon={MessageCircle} iconColor="text-green-600" iconBg="bg-green-50 dark:bg-green-900/20" />
         <MetricCard label="SMS Templates" value={smsCount} trend={-2} icon={Smartphone} iconColor="text-blue-600" iconBg="bg-blue-50 dark:bg-blue-900/20" />
       </motion.div>

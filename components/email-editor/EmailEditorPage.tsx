@@ -2,7 +2,7 @@
 
 import { useState, useRef, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { emailTemplateSchema } from '@/lib/validations/email-template'
@@ -46,7 +46,7 @@ export function EmailEditorPage({ templateId }: EmailEditorPageProps) {
   const [isSaving, setIsSaving] = useState(false)
   const [activeTab, setActiveTab] = useState<'editor' | 'preview'>('editor')
 
-  const { register, handleSubmit, watch, formState: { errors } } = useForm<EmailFormData>({
+  const { register, handleSubmit, control, formState: { errors } } = useForm<EmailFormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: existing?.name ?? '',
@@ -57,7 +57,9 @@ export function EmailEditorPage({ templateId }: EmailEditorPageProps) {
     },
   })
 
-  const watchedFields = watch()
+  const previewSubject = useWatch({ control, name: 'subject', defaultValue: existing?.subject ?? '' })
+  const previewFromName = useWatch({ control, name: 'fromName', defaultValue: existing?.fromName ?? 'Team TemplateHub' })
+  const previewFromEmail = useWatch({ control, name: 'fromEmail', defaultValue: existing?.fromEmail ?? 'noreply@example.com' })
   const variables = extractVariables(html)
 
   const handleInsertVariable = useCallback((variable: string) => {
@@ -123,8 +125,8 @@ export function EmailEditorPage({ templateId }: EmailEditorPageProps) {
           <Button variant="outline" size="sm" className="h-8 gap-1.5 text-xs" onClick={() => saveTemplate('draft')} disabled={isSaving}>
             <Save className="h-3.5 w-3.5" /> Save Draft
           </Button>
-          <Button size="sm" className="h-8 gap-1.5 text-xs bg-violet-600 hover:bg-violet-700 text-white" onClick={() => saveTemplate('active')} disabled={isSaving}>
-            {isSaving ? <span className="animate-spin h-3.5 w-3.5 border-2 border-white/30 border-t-white rounded-full" /> : <SendHorizontal className="h-3.5 w-3.5" />}
+          <Button size="sm" className="h-8 gap-1.5 text-xs bg-primary hover:bg-primary/90 text-primary-foreground" onClick={() => saveTemplate('active')} disabled={isSaving}>
+            {isSaving ? <span className="animate-spin h-3.5 w-3.5 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full" /> : <SendHorizontal className="h-3.5 w-3.5" />}
             Publish
           </Button>
         </div>
@@ -179,9 +181,9 @@ export function EmailEditorPage({ templateId }: EmailEditorPageProps) {
         <div className="min-h-0">
           <EmailPreview
             html={html}
-            subject={watchedFields.subject}
-            fromName={watchedFields.fromName}
-            fromEmail={watchedFields.fromEmail}
+            subject={previewSubject}
+            fromName={previewFromName}
+            fromEmail={previewFromEmail}
           />
         </div>
       </div>
@@ -203,7 +205,7 @@ export function EmailEditorPage({ templateId }: EmailEditorPageProps) {
             </div>
           </TabsContent>
           <TabsContent value="preview" className="flex-1 min-h-0 mt-0">
-            <EmailPreview html={html} subject={watchedFields.subject} fromName={watchedFields.fromName} fromEmail={watchedFields.fromEmail} />
+            <EmailPreview html={html} subject={previewSubject} fromName={previewFromName} fromEmail={previewFromEmail} />
           </TabsContent>
         </Tabs>
       </div>

@@ -2,7 +2,7 @@ import { TemplateChannel } from '@/lib/store/types'
 import { cn } from '@/lib/utils'
 
 const styles: Record<TemplateChannel, string> = {
-  email: 'bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-900/20 dark:text-violet-400 dark:border-violet-800',
+  email: 'bg-primary/10 text-primary border-primary/20 dark:bg-primary/20 dark:text-primary/80 dark:border-primary/30',
   whatsapp: 'bg-green-50 text-green-700 border-green-200 dark:bg-green-900/20 dark:text-green-400 dark:border-green-800',
   sms: 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/20 dark:text-blue-400 dark:border-blue-800',
 }

@@ -15,7 +15,7 @@ interface MetricCardProps {
   iconBg?: string
 }
 
-export function MetricCard({ label, value, trend, icon: Icon, iconColor = 'text-violet-600', iconBg = 'bg-violet-50 dark:bg-violet-900/20' }: MetricCardProps) {
+export function MetricCard({ label, value, trend, icon: Icon, iconColor = 'text-primary', iconBg = 'bg-primary/10 dark:bg-primary/20' }: MetricCardProps) {
   const isPositive = trend !== undefined && trend >= 0
 
   return (

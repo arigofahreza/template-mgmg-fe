@@ -1,7 +1,6 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
-import DOMPurify from 'dompurify'
+import { useState } from 'react'
 import { Monitor, Tablet, Smartphone } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
@@ -22,18 +21,6 @@ interface EmailPreviewProps {
 
 export function EmailPreview({ html, subject = 'Email Preview', fromName = 'Sender', fromEmail = 'noreply@example.com' }: EmailPreviewProps) {
   const [device, setDevice] = useState<DeviceWidth>('desktop')
-  const iframeRef = useRef<HTMLIFrameElement>(null)
-
-  useEffect(() => {
-    const iframe = iframeRef.current
-    if (!iframe) return
-    const clean = typeof window !== 'undefined' ? DOMPurify.sanitize(html, { FORCE_BODY: false, ADD_TAGS: ['style', 'head', 'html', 'body'] }) : html
-    const doc = iframe.contentDocument
-    if (!doc) return
-    doc.open()
-    doc.write(clean)
-    doc.close()
-  }, [html])
 
   const devices = [
     { key: 'desktop' as DeviceWidth, icon: Monitor, label: 'Desktop' },
@@ -75,10 +62,11 @@ export function EmailPreview({ html, subject = 'Email Preview', fromName = 'Send
           style={{ width: DEVICE_WIDTHS[device], maxWidth: '100%', minHeight: '400px' }}
         >
           <iframe
-            ref={iframeRef}
+            key={device}
+            srcDoc={html}
             title="Email preview"
             className="w-full h-full min-h-[400px] border-0"
-            sandbox=""
+            sandbox="allow-same-origin"
           />
         </div>
       </div>

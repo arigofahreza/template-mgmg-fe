@@ -38,8 +38,11 @@ export function WhatsAppEditorPage({ templateId }: WhatsAppEditorPageProps) {
   const existing = templateId ? state.whatsappTemplates.find(t => t.id === templateId) : undefined
   const [isSaving, setIsSaving] = useState(false)
   const [activeTab, setActiveTab] = useState<'editor' | 'preview'>('editor')
+  const [message, setMessage] = useState(
+    existing?.message ?? 'Hello {{name}},\n\nYour order {{order_id}} has been confirmed.\n\nThank you!'
+  )
 
-  const { register, handleSubmit, watch, setValue, formState: { errors } } = useForm<WAFormData>({
+  const { register, handleSubmit, setValue, formState: { errors } } = useForm<WAFormData>({
     resolver: zodResolver(waSchema),
     defaultValues: {
       name: existing?.name ?? '',
@@ -48,7 +51,6 @@ export function WhatsAppEditorPage({ templateId }: WhatsAppEditorPageProps) {
     },
   })
 
-  const message = watch('message')
   const charCount = message.length
   const variables = extractVariables(message)
 
@@ -58,6 +60,7 @@ export function WhatsAppEditorPage({ templateId }: WhatsAppEditorPageProps) {
     const start = textarea.selectionStart
     const end = textarea.selectionEnd
     const newValue = message.slice(0, start) + `{{${variable}}}` + message.slice(end)
+    setMessage(newValue)
     setValue('message', newValue)
     setTimeout(() => { textarea.selectionStart = textarea.selectionEnd = start + variable.length + 4; textarea.focus() }, 0)
   }
@@ -109,7 +112,7 @@ export function WhatsAppEditorPage({ templateId }: WhatsAppEditorPageProps) {
         <Label className="text-xs font-medium">Insert Variable</Label>
         <div className="flex flex-wrap gap-1.5">
           {VARIABLES.map((v) => (
-            <button key={v} type="button" onClick={() => insertVariable(v)} className="inline-flex items-center px-2 py-0.5 rounded border border-violet-200 bg-violet-50 text-violet-700 text-xs font-mono hover:bg-violet-100 transition-colors dark:bg-violet-900/20 dark:text-violet-400 dark:border-violet-800">
+            <button key={v} type="button" onClick={() => insertVariable(v)} className="inline-flex items-center px-2 py-0.5 rounded border border-primary/20 bg-primary/10 text-primary text-xs font-mono hover:bg-primary/15 transition-colors dark:bg-primary/20 dark:text-primary/80 dark:border-primary/30">
               {`{{${v}}}`}
             </button>
           ))}
@@ -125,7 +128,10 @@ export function WhatsAppEditorPage({ templateId }: WhatsAppEditorPageProps) {
           id="wa-message"
           className="min-h-[200px] text-sm font-mono resize-none"
           placeholder="Hello {{name}},..."
-          {...register('message')}
+          value={message}
+          {...register('message', {
+            onChange: (e) => setMessage(e.target.value),
+          })}
         />
         {errors.message && <p className="text-destructive text-xs">{errors.message.message}</p>}
         <p className="text-xs text-muted-foreground">Use *bold*, _italic_, and &#123;&#123;variables&#125;&#125; in your message.</p>
@@ -161,8 +167,8 @@ export function WhatsAppEditorPage({ templateId }: WhatsAppEditorPageProps) {
         </div>
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" className="h-8 gap-1.5 text-xs" onClick={() => save('draft')} disabled={isSaving}><Save className="h-3.5 w-3.5" /> Save Draft</Button>
-          <Button size="sm" className="h-8 gap-1.5 text-xs bg-violet-600 hover:bg-violet-700 text-white" onClick={() => save('active')} disabled={isSaving}>
-            {isSaving ? <span className="animate-spin h-3.5 w-3.5 border-2 border-white/30 border-t-white rounded-full" /> : <SendHorizontal className="h-3.5 w-3.5" />}
+          <Button size="sm" className="h-8 gap-1.5 text-xs bg-primary hover:bg-primary/90 text-primary-foreground" onClick={() => save('active')} disabled={isSaving}>
+            {isSaving ? <span className="animate-spin h-3.5 w-3.5 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full" /> : <SendHorizontal className="h-3.5 w-3.5" />}
             Publish
           </Button>
         </div>

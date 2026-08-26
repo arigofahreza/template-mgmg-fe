@@ -38,10 +38,10 @@ export function LogQueryBar({ query, onQueryChange, onRunQuery, isLoading }: Log
         {isLoading ? (
           <span className="flex items-center gap-2">
             <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            Running...
+            Searching...
           </span>
         ) : (
-          'Run Query'
+          'Search'
         )}
       </Button>
     </div>

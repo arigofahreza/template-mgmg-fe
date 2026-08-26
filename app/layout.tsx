@@ -18,7 +18,7 @@ const jetbrainsMono = JetBrains_Mono({
 })
 
 export const metadata: Metadata = {
-  title: 'TemplateHub — Communication Template Management',
+  title: 'i-notif — Communication Template Management',
   description: 'Manage your email, WhatsApp, and SMS templates in one place.',
 }
 

@@ -33,7 +33,7 @@ export function VariablePanel({ variables = DEFAULT_VARIABLES, onInsert }: Varia
             className="flex items-center justify-between px-2.5 py-1.5 rounded-md hover:bg-muted group cursor-pointer transition-colors"
             onClick={() => onInsert(`{{${variable}}}`)}
           >
-            <code className="text-xs font-mono text-violet-600 dark:text-violet-400">{`{{${variable}}}`}</code>
+            <code className="text-xs font-mono text-primary dark:text-primary/70">{`{{${variable}}}`}</code>
             <button
               onClick={(e) => { e.stopPropagation(); handleCopy(variable) }}
               className="opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground hover:text-foreground"
