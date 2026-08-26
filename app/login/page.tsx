@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { motion } from 'framer-motion'
 import { useRouter } from 'next/navigation'
+import Image from 'next/image'
 import { Mail, Lock, LayoutTemplate, ArrowRight, Zap } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -12,6 +13,8 @@ import { Label } from '@/components/ui/label'
 import { Checkbox } from '@/components/ui/checkbox'
 import { toast } from 'sonner'
 import { staggerContainer, staggerItem, slideUp } from '@/lib/animations'
+import { apiClient } from '@/lib/api-client'
+import { setAuthCookie, User } from '@/lib/auth'
 
 const loginSchema = z.object({
   email: z.string().email('Enter a valid email'),
@@ -42,10 +45,16 @@ export default function LoginPage() {
   const rememberValue = watch('remember')
 
   const onSubmit = async (data: LoginForm) => {
-    await new Promise(r => setTimeout(r, 800))
-    if (data.email && data.password) {
-      toast.success('Welcome back!')
+    try {
+      const result = await apiClient.post<{ access_token: string; user: User }>(
+        '/api/v1/auth/login',
+        { email: data.email, password: data.password }
+      )
+      setAuthCookie(result.access_token, result.user)
+      toast.success(`Welcome back, ${result.user.username}!`)
       router.push('/dashboard')
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Login failed')
     }
   }
 
@@ -56,7 +65,7 @@ export default function LoginPage() {
         initial={{ opacity: 0, x: -20 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-        className="hidden lg:flex lg:w-[52%] bg-[#18181b] relative overflow-hidden flex-col justify-between p-12"
+        className="hidden lg:flex lg:w-[52%] bg-[#0B192C] relative overflow-hidden flex-col justify-between p-12"
       >
         {/* Background concentric circles pattern */}
         <div className="absolute inset-0 opacity-5 pointer-events-none">
@@ -77,12 +86,7 @@ export default function LoginPage() {
 
         {/* Logo */}
         <div className="relative z-10">
-          <div className="flex items-center gap-2.5">
-            <div className="h-8 w-8 rounded-lg bg-violet-500 flex items-center justify-center">
-              <LayoutTemplate className="h-4 w-4 text-white" />
-            </div>
-            <span className="text-white font-semibold text-lg tracking-tight">TemplateHub</span>
-          </div>
+          <Image src="/logo.png" alt="i-notif" width={180} height={56} className="h-14 w-auto max-w-[220px] object-contain" unoptimized />
         </div>
 
         {/* Headline + feature bullets */}
@@ -104,7 +108,7 @@ export default function LoginPage() {
               {features.map((feature) => (
                 <motion.div key={feature.label} variants={staggerItem} className="flex items-center gap-4">
                   <div className="h-9 w-9 rounded-lg bg-white/10 flex items-center justify-center flex-shrink-0">
-                    <feature.icon className="h-4 w-4 text-violet-400" />
+                    <feature.icon className="h-4 w-4 text-primary" />
                   </div>
                   <div>
                     <p className="text-white font-medium text-sm">{feature.label}</p>
@@ -123,7 +127,7 @@ export default function LoginPage() {
           transition={{ delay: 0.6, duration: 0.4 }}
           className="relative z-10 text-zinc-600 text-sm"
         >
-          © 2024 TemplateHub. All rights reserved.
+          © 2024 i-notif. All rights reserved.
         </motion.p>
       </motion.div>
 
@@ -137,8 +141,8 @@ export default function LoginPage() {
         <div className="w-full max-w-sm">
           {/* Mobile logo */}
           <div className="flex items-center gap-2 mb-8 lg:hidden">
-            <div className="h-7 w-7 rounded-lg bg-violet-500 flex items-center justify-center">
-              <LayoutTemplate className="h-3.5 w-3.5 text-white" />
+            <div className="h-7 w-7 rounded-lg bg-primary flex items-center justify-center">
+              <LayoutTemplate className="h-3.5 w-3.5 text-primary-foreground" />
             </div>
             <span className="font-semibold tracking-tight">TemplateHub</span>
           </div>
@@ -204,7 +208,7 @@ export default function LoginPage() {
               </div>
               <button
                 type="button"
-                className="text-sm text-violet-500 hover:underline font-medium"
+                className="text-sm text-primary hover:underline font-medium"
               >
                 Forgot password?
               </button>
@@ -213,12 +217,12 @@ export default function LoginPage() {
             {/* Submit */}
             <Button
               type="submit"
-              className="w-full h-10 bg-violet-600 hover:bg-violet-700 text-white"
+              className="w-full h-10 bg-primary hover:bg-primary/90 text-primary-foreground"
               disabled={isSubmitting}
             >
               {isSubmitting ? (
                 <span className="flex items-center gap-2">
-                  <span className="animate-spin h-4 w-4 border-2 border-white/30 border-t-white rounded-full" />
+                  <span className="animate-spin h-4 w-4 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full" />
                   Signing in...
                 </span>
               ) : (
