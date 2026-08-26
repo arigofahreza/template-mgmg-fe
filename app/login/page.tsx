@@ -266,9 +266,6 @@ export default function LoginPage() {
             </Button>
           </form>
 
-          <p className="text-center text-xs text-muted-foreground mt-8">
-            Use any email + password (6+ chars) to sign in to the demo.
-          </p>
         </div>
       </motion.div>
     </div>
