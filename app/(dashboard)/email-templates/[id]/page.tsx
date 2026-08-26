@@ -1,6 +1,12 @@
 import { EmailEditorPage } from '@/components/email-editor/EmailEditorPage'
+import { WorkflowActions } from '@/components/templates/WorkflowActions'
 
 export default async function EditEmailTemplatePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  return <EmailEditorPage templateId={id} />
+  return (
+    <>
+      <WorkflowActions templateId={id} />
+      <EmailEditorPage templateId={id} />
+    </>
+  )
 }

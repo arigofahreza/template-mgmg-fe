@@ -11,9 +11,11 @@ import { useTemplates } from '@/lib/store/TemplateContext'
 import { EmailTemplate, TemplateStatus } from '@/lib/store/types'
 import { generateId } from '@/lib/utils'
 import { toast } from 'sonner'
+import { useRole } from '@/hooks/useRole'
 
 export default function EmailTemplatesPage() {
   const { state, dispatch } = useTemplates()
+  const { isMaker } = useRole()
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState<TemplateStatus | 'all'>('all')
   const [sortBy, setSortBy] = useState<'updatedAt' | 'name'>('updatedAt')
@@ -58,11 +60,13 @@ export default function EmailTemplatesPage() {
           <h1 className="text-2xl font-bold tracking-tight">Email Templates</h1>
           <p className="text-muted-foreground text-sm mt-1">Create and manage reusable HTML email templates.</p>
         </div>
-        <Button asChild className="bg-violet-600 hover:bg-violet-700 text-white gap-2 h-9">
-          <Link href="/email-templates/new">
-            <Plus className="h-4 w-4" /> Create Template
-          </Link>
-        </Button>
+        {isMaker && (
+          <Button asChild className="bg-primary hover:bg-primary/90 text-primary-foreground gap-2 h-9">
+            <Link href="/email-templates/new">
+              <Plus className="h-4 w-4" /> Create Template
+            </Link>
+          </Button>
+        )}
       </div>
 
       <TemplateToolbar
