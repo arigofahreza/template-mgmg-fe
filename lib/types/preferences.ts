@@ -33,8 +33,8 @@ export interface PreferenceFormData {
   email: string
   kanal_preferensi: KanalPreferensi
   status_langganan: 0 | 1
-  kode_segmen: string
-  segment_id: string
+  kode_segmen: string | null
+  segment_id: string | null
 }
 
 export interface FetchPreferencesParams {
