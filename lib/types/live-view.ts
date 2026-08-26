@@ -7,9 +7,9 @@ export interface LiveEvent {
   channel: LiveChannel
   to: string
   message: string
-  subject: string
-  from_name: string
-  timestamp: string
+  subject?: string
+  from_name?: string
+  timestamp?: string
   status: LiveStatus
 }
 

@@ -19,7 +19,7 @@ export function useWebSocket(): {
   status: WsStatus
   clear: (channel?: LiveChannel) => void
 } {
-  const [messages, setMessages] = useState<Record<LiveChannel, LiveEvent[]>>(EMPTY_MESSAGES)
+  const [messages, setMessages] = useState<Record<LiveChannel, LiveEvent[]>>(() => ({ email: [], wa: [], sms: [] }))
   const [status, setStatus] = useState<WsStatus>('disconnected')
   const wsRef = useRef<WebSocket | null>(null)
   const retryRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -27,8 +27,12 @@ export function useWebSocket(): {
 
   const connect = useCallback(() => {
     if (unmountedRef.current) return
+    if (wsRef.current?.readyState === WebSocket.CONNECTING || wsRef.current?.readyState === WebSocket.OPEN) return
     const token = getAuthToken()
-    if (!token) return
+    if (!token) {
+      retryRef.current = setTimeout(connect, RECONNECT_DELAY_MS)
+      return
+    }
 
     setStatus('connecting')
     const ws = new WebSocket(`${getWsBaseUrl()}/api/v1/ws/live-view?token=${token}`)
@@ -58,7 +62,7 @@ export function useWebSocket(): {
 
     ws.onclose = () => {
       if (unmountedRef.current) return
-      setStatus('disconnected')
+      setStatus(s => s === 'error' ? 'error' : 'disconnected')
       retryRef.current = setTimeout(connect, RECONNECT_DELAY_MS)
     }
   }, [])
