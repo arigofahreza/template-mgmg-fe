@@ -3,7 +3,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { LayoutDashboard, Mail, MessageCircle, Smartphone, LogOut, Activity, Zap, Database } from 'lucide-react'
+import { LayoutDashboard, Mail, MessageCircle, Smartphone, LogOut, Activity, Zap, Database, MonitorPlay } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { motion } from 'framer-motion'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
@@ -17,6 +17,7 @@ const navItems = [
   { href: '/logs', label: 'Log Explorer', icon: Activity },
   { href: '/delivery', label: 'Delivery', icon: Zap },
   { href: '/data-source', label: 'Data Source', icon: Database },
+  { href: '/live-view', label: 'Live View', icon: MonitorPlay },
 ]
 
 export function Sidebar() {
