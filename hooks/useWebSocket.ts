@@ -9,7 +9,7 @@ const RECONNECT_DELAY_MS = 3000
 
 function getWsBaseUrl(): string {
   const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8123'
-  return apiUrl.replace(/^http/, 'ws')
+  return apiUrl.replace(/^http(s?)/, 'ws$1')
 }
 
 const EMPTY_MESSAGES: Record<LiveChannel, LiveEvent[]> = { email: [], wa: [], sms: [] }
