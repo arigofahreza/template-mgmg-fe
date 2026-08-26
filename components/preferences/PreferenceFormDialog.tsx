@@ -148,7 +148,10 @@ export function PreferenceFormDialog({
               <Label className="text-xs">Channel *</Label>
               <Select
                 value={form.kanal_preferensi}
-                onValueChange={(v) => setField('kanal_preferensi', v as KanalPreferensi)}
+                onValueChange={(v) => {
+                  setField('kanal_preferensi', v as KanalPreferensi)
+                  setField('kode_segmen', null)
+                }}
               >
                 <SelectTrigger className="h-8 text-sm">
                   <SelectValue />
@@ -171,7 +174,7 @@ export function PreferenceFormDialog({
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="__none__">None</SelectItem>
-                  {segments.map(s => (
+                  {segments.filter(s => s.kanal === form.kanal_preferensi).map(s => (
                     <SelectItem key={s.kode_segmen} value={s.kode_segmen}>
                       {s.kode_segmen}
                     </SelectItem>
