@@ -87,7 +87,7 @@ export function UserAssignmentTable({ users, roles, onUsersChange }: Props) {
                 <td className="py-2.5 px-3">
                   {editingId === user.id ? (
                     <Select value={editRole} onValueChange={setEditRole}>
-                      <SelectTrigger className="h-7 text-xs w-32">
+                      <SelectTrigger className="h-7 text-xs w-32" disabled={saving}>
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
