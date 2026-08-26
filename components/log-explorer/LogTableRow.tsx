@@ -3,10 +3,9 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ChevronRight } from 'lucide-react'
-import { CommunicationLog, Channel } from '@/lib/store/log-types'
+import { CommunicationLog } from '@/lib/store/log-types'
 import { LogStatusBadge } from './LogStatusBadge'
 import { LogDetails } from './LogDetails'
-import { truncate } from '@/lib/utils'
 
 function formatTimestamp(ts: string): string {
   return new Date(ts).toLocaleString('en-GB', {
@@ -17,10 +16,9 @@ function formatTimestamp(ts: string): string {
 
 interface LogTableRowProps {
   log: CommunicationLog
-  channel: Channel
 }
 
-export function LogTableRow({ log, channel }: LogTableRowProps) {
+export function LogTableRow({ log }: LogTableRowProps) {
   const [expanded, setExpanded] = useState(false)
 
   return (
@@ -31,47 +29,36 @@ export function LogTableRow({ log, channel }: LogTableRowProps) {
         tabIndex={0}
         onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setExpanded((prev) => !prev) } }}
       >
-        {/* Expand toggle */}
         <td className="py-2.5 pl-4 pr-2 w-8">
-          <motion.div
-            animate={{ rotate: expanded ? 90 : 0 }}
-            transition={{ duration: 0.15 }}
-            className="text-muted-foreground"
-          >
+          <motion.div animate={{ rotate: expanded ? 90 : 0 }} transition={{ duration: 0.15 }} className="text-muted-foreground">
             <ChevronRight className="h-3.5 w-3.5" />
           </motion.div>
         </td>
 
-        {/* Status */}
         <td className="py-2.5 px-3 whitespace-nowrap">
           <LogStatusBadge status={log.status} />
         </td>
 
-        {/* Timestamp */}
         <td className="py-2.5 px-3 text-xs text-muted-foreground font-mono whitespace-nowrap">
-          {formatTimestamp(log.timestamp)}
+          {formatTimestamp(log.created_at)}
         </td>
 
-        {/* Recipient */}
         <td className="py-2.5 px-3 text-xs text-foreground font-mono whitespace-nowrap">
-          {log.recipient.length > 24 ? log.recipient.slice(0, 24) + '…' : log.recipient}
+          {log.recipient.length > 28 ? log.recipient.slice(0, 28) + '…' : log.recipient}
         </td>
 
-        {/* Template */}
-        <td className="py-2.5 px-3 text-xs text-foreground">
-          {log.templateName}
+        <td className="py-2.5 px-3 text-xs text-muted-foreground capitalize whitespace-nowrap">
+          {log.channel}
         </td>
 
-        {/* Message / Subject */}
         <td className="py-2.5 px-3 text-xs text-muted-foreground max-w-[200px]">
           <span className="block truncate">
-            {channel === 'email' ? (log.subject ?? '—') : (log.message ? truncate(log.message, 60) : '—')}
+            {log.subject ?? '—'}
           </span>
         </td>
 
-        {/* Provider */}
-        <td className="py-2.5 px-3 pr-4 text-xs text-muted-foreground whitespace-nowrap">
-          {log.provider}
+        <td className="py-2.5 px-3 pr-4 text-xs text-muted-foreground tabular-nums text-center">
+          {log.retry_count}
         </td>
       </tr>
 

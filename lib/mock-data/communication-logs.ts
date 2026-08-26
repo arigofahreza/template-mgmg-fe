@@ -1,4 +1,7 @@
-import { Channel, CommunicationLog } from '@/lib/store/log-types'
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Channel = any
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type CommunicationLog = any
 
 const BASE = '2026-08-21T'
 function ts(h: number, m: number, s: number): string {
