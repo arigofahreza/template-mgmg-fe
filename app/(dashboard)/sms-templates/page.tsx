@@ -99,8 +99,8 @@ export default function SMSTemplatesPage() {
           icon={Smartphone}
           title="No SMS templates yet"
           description="Create reusable SMS message templates with automatic character counting and segment calculation."
-          createHref="/sms-templates/new"
-          createLabel="Create SMS Template"
+          createHref={isMaker ? "/sms-templates/new" : undefined}
+          createLabel={isMaker ? "Create SMS Template" : undefined}
         />
       ) : filtered.length === 0 ? (
         <div className="text-center py-12 text-muted-foreground text-sm">No templates match your filters.</div>

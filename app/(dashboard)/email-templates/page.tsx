@@ -81,8 +81,8 @@ export default function EmailTemplatesPage() {
           icon={Mail}
           title="No email templates yet"
           description="Create your first HTML email template to get started with your communication workflows."
-          createHref="/email-templates/new"
-          createLabel="Create Email Template"
+          createHref={isMaker ? "/email-templates/new" : undefined}
+          createLabel={isMaker ? "Create Email Template" : undefined}
         />
       ) : filtered.length === 0 ? (
         <div className="text-center py-12 text-muted-foreground text-sm">No templates match your filters.</div>

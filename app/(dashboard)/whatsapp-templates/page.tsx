@@ -81,8 +81,8 @@ export default function WhatsAppTemplatesPage() {
           icon={MessageCircle}
           title="No WhatsApp templates yet"
           description="Create reusable WhatsApp message templates for your customer communications."
-          createHref="/whatsapp-templates/new"
-          createLabel="Create WhatsApp Template"
+          createHref={isMaker ? "/whatsapp-templates/new" : undefined}
+          createLabel={isMaker ? "Create WhatsApp Template" : undefined}
         />
       ) : filtered.length === 0 ? (
         <div className="text-center py-12 text-muted-foreground text-sm">No templates match your filters.</div>

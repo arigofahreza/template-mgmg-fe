@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useRole } from '@/hooks/useRole'
 import { apiClient } from '@/lib/api-client'
 import { StatusBadge } from '@/components/ui/StatusBadge'
@@ -22,12 +22,13 @@ export function WorkflowActions({ templateId }: { templateId: string }) {
   const [showRejectDialog, setShowRejectDialog] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
 
-  const refresh = () =>
+  const refresh = useCallback(() =>
     apiClient.get<TemplateStatus>(`/api/v1/templates/${templateId}`)
       .then(setTemplate)
-      .catch(() => {})
+      .catch(() => {}),
+  [templateId])
 
-  useEffect(() => { refresh() }, [templateId])
+  useEffect(() => { refresh() }, [refresh])
 
   const handleSubmit = async () => {
     setIsLoading(true)

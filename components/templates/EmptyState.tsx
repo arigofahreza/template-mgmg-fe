@@ -11,8 +11,8 @@ interface EmptyStateProps {
   icon: LucideIcon
   title: string
   description: string
-  createHref: string
-  createLabel: string
+  createHref?: string
+  createLabel?: string
 }
 
 export function EmptyState({ icon: Icon, title, description, createHref, createLabel }: EmptyStateProps) {
@@ -28,12 +28,14 @@ export function EmptyState({ icon: Icon, title, description, createHref, createL
       </div>
       <h3 className="text-base font-semibold text-foreground mb-1">{title}</h3>
       <p className="text-sm text-muted-foreground max-w-xs mb-6">{description}</p>
-      <Button asChild className="bg-violet-600 hover:bg-violet-700 text-white gap-2">
-        <Link href={createHref}>
-          <Plus className="h-4 w-4" />
-          {createLabel}
-        </Link>
-      </Button>
+      {createHref && createLabel && (
+        <Button asChild className="bg-primary hover:bg-primary/90 text-primary-foreground gap-2">
+          <Link href={createHref}>
+            <Plus className="h-4 w-4" />
+            {createLabel}
+          </Link>
+        </Button>
+      )}
     </motion.div>
   )
 }

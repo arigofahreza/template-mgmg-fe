@@ -3,7 +3,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { LayoutDashboard, Mail, MessageCircle, Smartphone, Settings, LogOut, Activity, Zap, Database } from 'lucide-react'
+import { LayoutDashboard, Mail, MessageCircle, Smartphone, LogOut, Activity, Zap, Database } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { motion } from 'framer-motion'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
