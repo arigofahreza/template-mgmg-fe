@@ -27,7 +27,6 @@ const EMPTY: PreferenceFormData = {
   kanal_preferensi: 'email',
   status_langganan: 1,
   kode_segmen: null,
-  segment_id: null,
 }
 
 export function PreferenceFormDialog({
@@ -51,7 +50,6 @@ export function PreferenceFormDialog({
         kanal_preferensi: editTarget.kanal_preferensi,
         status_langganan: editTarget.status_langganan,
         kode_segmen: editTarget.kode_segmen,
-        segment_id: editTarget.segment_id,
       })
     } else {
       setForm(EMPTY)
@@ -165,17 +163,8 @@ export function PreferenceFormDialog({
             <div className="space-y-1.5">
               <Label className="text-xs">Segment</Label>
               <Select
-                value={form.segment_id ?? '__none__'}
-                onValueChange={(v) => {
-                  if (v === '__none__') {
-                    setField('segment_id', null)
-                    setField('kode_segmen', null)
-                  } else {
-                    const seg = segments.find(s => s.id === v)
-                    setField('segment_id', v)
-                    setField('kode_segmen', seg?.kode_segmen ?? null)
-                  }
-                }}
+                value={form.kode_segmen ?? '__none__'}
+                onValueChange={(v) => setField('kode_segmen', v === '__none__' ? null : v)}
               >
                 <SelectTrigger className="h-8 text-sm">
                   <SelectValue placeholder="None" />
@@ -183,8 +172,8 @@ export function PreferenceFormDialog({
                 <SelectContent>
                   <SelectItem value="__none__">None</SelectItem>
                   {segments.map(s => (
-                    <SelectItem key={s.id} value={s.id}>
-                      {s.nama_template}
+                    <SelectItem key={s.kode_segmen} value={s.kode_segmen}>
+                      {s.kode_segmen}
                     </SelectItem>
                   ))}
                 </SelectContent>

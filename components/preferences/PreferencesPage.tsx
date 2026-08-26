@@ -174,7 +174,7 @@ export function PreferencesPage() {
                       {row.kanal_preferensi}
                     </span>
                   </td>
-                  <td className="py-2.5 px-3 text-xs text-muted-foreground">{row.segment_name ?? row.kode_segmen ?? '—'}</td>
+                  <td className="py-2.5 px-3 text-xs text-muted-foreground">{row.kode_segmen ?? '—'}</td>
                   <td className="py-2.5 px-3">
                     <span className={cn('text-[10px] font-semibold px-1.5 py-0.5 rounded-full', row.status_langganan === 1 ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' : 'bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400')}>
                       {row.status_langganan === 1 ? 'Active' : 'Inactive'}

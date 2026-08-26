@@ -8,15 +8,12 @@ export interface Preference {
   kanal_preferensi: KanalPreferensi
   status_langganan: 0 | 1
   kode_segmen: string | null
-  segment_id: string | null
-  segment_name?: string | null | undefined
 }
 
 export interface SegmentOption {
-  id: string
+  kode_segmen: string
   nama_template: string
   kanal: string
-  kode_segmen: string | null
 }
 
 export interface PreferencesPage {
@@ -34,7 +31,6 @@ export interface PreferenceFormData {
   kanal_preferensi: KanalPreferensi
   status_langganan: 0 | 1
   kode_segmen: string | null
-  segment_id: string | null
 }
 
 export interface FetchPreferencesParams {

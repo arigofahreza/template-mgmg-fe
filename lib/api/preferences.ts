@@ -50,7 +50,6 @@ export async function createPreference(data: PreferenceFormData): Promise<Prefer
     body: JSON.stringify({
       ...data,
       kode_segmen: data.kode_segmen || null,
-      segment_id: data.segment_id || null,
     }),
   })
 
@@ -73,7 +72,6 @@ export async function updatePreference(
     body: JSON.stringify({
       ...data,
       kode_segmen: data.kode_segmen || null,
-      segment_id: data.segment_id || null,
     }),
   })
 
