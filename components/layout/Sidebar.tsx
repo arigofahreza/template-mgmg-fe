@@ -15,9 +15,9 @@ const navItems = [
   { href: '/whatsapp-templates', label: 'WhatsApp', icon: MessageCircle },
   { href: '/sms-templates', label: 'SMS Templates', icon: Smartphone },
   { href: '/logs', label: 'Log Explorer', icon: Activity },
+  { href: '/live-view', label: 'Live View', icon: MonitorPlay },
   { href: '/delivery', label: 'Delivery', icon: Zap },
   { href: '/data-source', label: 'Data Source', icon: Database },
-  { href: '/live-view', label: 'Live View', icon: MonitorPlay },
 ]
 
 export function Sidebar() {
