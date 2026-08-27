@@ -59,7 +59,7 @@ export function RateLimitSkeleton() {
       <table className="w-full text-sm">
         <thead>
           <tr className="border-b border-border bg-muted/30">
-            {['Channel', 'Status', 'Max Messages', 'Behavior', 'Delay (ms)', 'Actions'].map(h => (
+            {['Channel', 'Status', 'Behavior', 'Delay (ms)', 'Actions'].map(h => (
               <th key={h} className="py-3 px-4 first:px-5 last:px-5 last:text-right text-left">
                 <Skeleton className="h-3 w-16" />
               </th>
@@ -68,7 +68,7 @@ export function RateLimitSkeleton() {
         </thead>
         <tbody>
           {Array.from({ length: 3 }).map((_, i) => (
-            <SkeletonRow key={i} cols={6} />
+            <SkeletonRow key={i} cols={5} />
           ))}
         </tbody>
       </table>

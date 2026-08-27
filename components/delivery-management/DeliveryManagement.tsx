@@ -65,7 +65,6 @@ function apiToFERateLimit(r: RateLimitAPI): RateLimitConfig {
   return {
     channel: r.channel as DeliveryChannel,
     enabled: r.is_enabled,
-    limit: r.max_requests,
     queueBehavior: r.queue_behavior as QueueBehavior,
     throttle_ms: r.throttle_ms,
   }
@@ -184,8 +183,6 @@ export function DeliveryManagement() {
         rlChanged.map(rl =>
           updateRateLimit(rl.channel, {
             is_enabled: rl.enabled,
-            max_requests: rl.limit,
-            window_unit: 'message',
             queue_behavior: rl.queueBehavior,
             throttle_ms: rl.throttle_ms,
           })

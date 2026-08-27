@@ -14,8 +14,6 @@ function authHeader(): HeadersInit {
 export interface RateLimitAPI {
   channel: string
   is_enabled: boolean
-  max_requests: number
-  window_unit: 'message'
   queue_behavior: 'delay' | 'reject'
   throttle_ms: number
   updated_at: string

@@ -29,9 +29,9 @@ export const DEFAULT_CHANNEL_CONFIGS: ChannelConfig[] = [
 ]
 
 export const DEFAULT_RATE_LIMITS: RateLimitConfig[] = [
-  { channel: 'whatsapp', enabled: true, limit: 100, queueBehavior: 'delay', throttle_ms: 0 },
-  { channel: 'sms', enabled: true, limit: 500, queueBehavior: 'delay', throttle_ms: 0 },
-  { channel: 'email', enabled: true, limit: 1000, queueBehavior: 'delay', throttle_ms: 0 },
+  { channel: 'whatsapp', enabled: true, queueBehavior: 'delay', throttle_ms: 0 },
+  { channel: 'sms', enabled: true, queueBehavior: 'delay', throttle_ms: 0 },
+  { channel: 'email', enabled: true, queueBehavior: 'delay', throttle_ms: 0 },
 ]
 
 export const DEFAULT_RETRY_CONFIGS: RetryConfig[] = [

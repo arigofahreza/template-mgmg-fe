@@ -55,13 +55,13 @@ export function RateLimitConfiguration({ configs, onChange }: RateLimitConfigura
 
       {/* Table */}
       <div className="bg-card border border-border rounded-xl overflow-hidden overflow-x-auto">
-        <table className="w-full text-sm min-w-[560px]">
+        <table className="w-full text-sm min-w-[420px]">
           <thead>
             <tr className="border-b border-border bg-muted/30">
-              {['Channel', 'Status', 'Max Messages', 'Behavior', 'Delay (ms)', 'Actions'].map((h, i) => (
+              {['Channel', 'Status', 'Behavior', 'Delay (ms)', 'Actions'].map((h, i) => (
                 <th key={h} className={cn(
                   'py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide',
-                  i === 5 ? 'text-right px-5' : 'text-left px-4',
+                  i === 4 ? 'text-right px-5' : 'text-left px-4',
                   i === 0 && 'px-5',
                 )}>
                   {h}
@@ -94,9 +94,6 @@ export function RateLimitConfiguration({ configs, onChange }: RateLimitConfigura
                         {config.enabled ? 'Active' : 'Inactive'}
                       </span>
                     </div>
-                  </td>
-                  <td className="px-4 py-3 tabular-nums font-medium text-foreground">
-                    {config.limit.toLocaleString()} msg
                   </td>
                   <td className="px-4 py-3 text-muted-foreground capitalize">{config.queueBehavior}</td>
                   <td className="px-4 py-3 text-muted-foreground text-xs font-mono">
@@ -146,21 +143,6 @@ export function RateLimitConfiguration({ configs, onChange }: RateLimitConfigura
 
             {/* Fields */}
             <div className="px-5 py-5 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4">
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-muted-foreground" htmlFor={`rl-limit-${editing}`}>
-                  Max messages
-                </label>
-                <Input
-                  id={`rl-limit-${editing}`}
-                  type="number"
-                  value={editingConfig.limit}
-                  onChange={e => updateConfig(editing, { limit: Math.max(1, +e.target.value) })}
-                  className="h-8"
-                  min={1}
-                />
-                <p className="text-xs text-muted-foreground">Maximum messages before rate limit applies</p>
-              </div>
-
               <div className="space-y-1.5">
                 <label className="text-xs font-medium text-muted-foreground" htmlFor={`rl-queue-${editing}`}>
                   Behavior when limit exceeded

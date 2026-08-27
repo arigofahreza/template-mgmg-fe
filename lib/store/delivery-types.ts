@@ -18,7 +18,6 @@ export interface ChannelConfig {
 export interface RateLimitConfig {
   channel: DeliveryChannel
   enabled: boolean
-  limit: number
   queueBehavior: QueueBehavior
   throttle_ms: number
 }
