@@ -3,7 +3,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { LayoutDashboard, LayoutTemplate, LogOut, Activity, Zap, Database, MonitorPlay, Users, ShieldCheck } from 'lucide-react'
+import { LayoutDashboard, LayoutTemplate, LogOut, Activity, Zap, Database, MonitorPlay, Users, ShieldCheck, Cpu } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { motion } from 'framer-motion'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
@@ -18,6 +18,7 @@ const navItems = [
   { href: '/delivery',    label: 'Delivery',    icon: Zap },
   { href: '/data-source', label: 'Data Source', icon: Database },
   { href: '/user-role',   label: 'User & Role', icon: ShieldCheck, superadminOnly: true },
+  { href: '/workers',    label: 'Workers',     icon: Cpu,        superadminOnly: true },
 ]
 
 export function Sidebar() {
