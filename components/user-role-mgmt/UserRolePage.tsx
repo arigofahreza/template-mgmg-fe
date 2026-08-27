@@ -32,6 +32,7 @@ export function UserRolePage() {
   const [newUserForm, setNewUserForm] = useState<CreateUserPayload>(EMPTY_USER)
   const [savingUser, setSavingUser] = useState(false)
 
+  const [newRoleOpen, setNewRoleOpen] = useState(false)
   const [newRoleName, setNewRoleName] = useState('')
   const [savingRole, setSavingRole] = useState(false)
 
@@ -67,13 +68,15 @@ export function UserRolePage() {
   }
 
   const handleCreateRole = async () => {
-    if (!newRoleName.trim()) return
+    const trimmed = newRoleName.trim()
+    if (!trimmed) return
     setSavingRole(true)
     try {
-      await adminApi.createRole(newRoleName.trim())
-      setRoles(prev => [...prev, newRoleName.trim()])
-      toast.success(`Role "${newRoleName}" created`)
+      await adminApi.createRole(trimmed)
+      setRoles(prev => [...prev, trimmed])
+      toast.success(`Role "${trimmed}" created`)
       setNewRoleName('')
+      setNewRoleOpen(false)
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Failed to create role')
     } finally {
@@ -117,9 +120,14 @@ export function UserRolePage() {
             Manage users, roles, and Casbin permission policies.
           </p>
         </div>
-        <Button onClick={() => setNewUserOpen(true)} className="gap-2 h-9">
-          <Plus className="h-4 w-4" /> Add User
-        </Button>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={() => setNewRoleOpen(true)} className="gap-2 h-9">
+            <Plus className="h-4 w-4" /> Add Role
+          </Button>
+          <Button onClick={() => setNewUserOpen(true)} className="gap-2 h-9">
+            <Plus className="h-4 w-4" /> Add User
+          </Button>
+        </div>
       </motion.div>
 
       <motion.div variants={staggerItem}>
@@ -163,21 +171,6 @@ export function UserRolePage() {
                     </div>
                   ))}
                 </div>
-                <div className="flex items-center gap-2 ml-auto">
-                  <Input
-                    value={newRoleName}
-                    onChange={e => setNewRoleName(e.target.value)}
-                    onKeyDown={e => e.key === 'Enter' && handleCreateRole()}
-                    placeholder="New role name..."
-                    className="h-7 text-xs w-36"
-                  />
-                  <Button
-                    size="sm" variant="outline" className="h-7 text-xs gap-1"
-                    onClick={handleCreateRole} disabled={!newRoleName.trim() || savingRole}
-                  >
-                    <Plus className="h-3 w-3" /> Add
-                  </Button>
-                </div>
               </div>
             </div>
 
@@ -199,6 +192,35 @@ export function UserRolePage() {
           </TabsContent>
         </Tabs>
       </motion.div>
+
+      {/* Add Role Dialog */}
+      <Dialog open={newRoleOpen} onOpenChange={open => { setNewRoleOpen(open); if (!open) setNewRoleName('') }}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Add New Role</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-1 py-2">
+            <label className="text-xs font-medium text-muted-foreground">Role name</label>
+            <Input
+              value={newRoleName}
+              onChange={e => setNewRoleName(e.target.value)}
+              onKeyDown={e => e.key === 'Enter' && handleCreateRole()}
+              placeholder="e.g. auditor"
+              className="h-8 text-sm"
+              autoFocus
+            />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setNewRoleOpen(false)}>Cancel</Button>
+            <Button
+              onClick={handleCreateRole}
+              disabled={savingRole || !newRoleName.trim()}
+            >
+              {savingRole ? 'Creating...' : 'Create Role'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* Create User Dialog */}
       <Dialog open={newUserOpen} onOpenChange={setNewUserOpen}>
