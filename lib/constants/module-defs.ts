@@ -103,6 +103,30 @@ export const MODULE_DEFS: ModuleDef[] = [
     ],
   },
   {
+    id: 'workers',
+    label: 'Workers',
+    permissions: [
+      {
+        id: 'workers:view',
+        label: 'View',
+        rules: [
+          { path: '/api/v1/workers', method: 'GET' },
+          { path: '/api/v1/workers/*', method: 'GET' },
+        ],
+      },
+      {
+        id: 'workers:manage',
+        label: 'Manage',
+        rules: [
+          { path: '/api/v1/workers', method: 'POST' },
+          { path: '/api/v1/workers/*', method: 'PUT' },
+          { path: '/api/v1/workers/*', method: 'DELETE' },
+          { path: '/api/v1/workers/*', method: 'POST' },
+        ],
+      },
+    ],
+  },
+  {
     id: 'admin',
     label: 'User & Role Management',
     permissions: [
