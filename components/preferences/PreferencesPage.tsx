@@ -13,7 +13,7 @@ import { PreferenceFormDialog } from './PreferenceFormDialog'
 import { useRole } from '@/hooks/useRole'
 import { cn } from '@/lib/utils'
 
-const PAGE_SIZE = 50
+const PAGE_SIZE = 20
 
 const KANAL_BADGE: Record<string, string> = {
   email: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',

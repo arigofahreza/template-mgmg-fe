@@ -58,10 +58,8 @@ export function EventTimeline({ points, isLoading }: EventTimelineProps) {
               {points.map((entry, index) => (
                 <Cell
                   key={`cell-${index}`}
-                  style={{
-                    fill: 'var(--primary)',
-                    opacity: entry.count > maxCount * 0.7 ? 1 : 0.4,
-                  }}
+                  fill="var(--primary)"
+                  fillOpacity={entry.count > maxCount * 0.7 ? 1 : 0.4}
                 />
               ))}
             </Bar>

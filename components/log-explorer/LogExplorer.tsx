@@ -3,7 +3,7 @@
 import { useState, useCallback, useMemo, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { staggerContainer, staggerItem } from '@/lib/animations'
-import { Channel, LogFilters, TimelinePoint, CommunicationLog, LogsPage } from '@/lib/store/log-types'
+import { Channel, LogFilters, PeriodFilter, TimelinePoint, CommunicationLog, LogsPage } from '@/lib/store/log-types'
 import { fetchLogs } from '@/lib/api/logs'
 
 import { ChannelTabs } from './ChannelTabs'
@@ -22,28 +22,58 @@ const DEFAULT_FILTERS: LogFilters = {
   recipient: '',
 }
 
-function buildTimeline(logs: CommunicationLog[]): TimelinePoint[] {
-  const buckets: Record<string, number> = {}
-  logs.forEach((log) => {
-    const d = new Date(log.created_at)
-    const h = d.getHours()
-    const m = Math.floor(d.getMinutes() / 5) * 5
-    const key = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`
-    buckets[key] = (buckets[key] ?? 0) + 1
+interface SlotConfig {
+  slotMs: number
+  count: number
+  label: (d: Date) => string
+}
+
+const SLOT_CONFIG: Record<PeriodFilter, SlotConfig> = {
+  'last-15m': {
+    slotMs: 60 * 1000,
+    count: 15,
+    label: d => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`,
+  },
+  'last-1h': {
+    slotMs: 5 * 60 * 1000,
+    count: 12,
+    label: d => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`,
+  },
+  'last-6h': {
+    slotMs: 30 * 60 * 1000,
+    count: 12,
+    label: d => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`,
+  },
+  'last-24h': {
+    slotMs: 60 * 60 * 1000,
+    count: 24,
+    label: d => `${String(d.getHours()).padStart(2, '0')}:00`,
+  },
+  'last-7d': {
+    slotMs: 24 * 60 * 60 * 1000,
+    count: 7,
+    label: d => d.toLocaleDateString('id-ID', { weekday: 'short', day: '2-digit' }),
+  },
+}
+
+function buildTimeline(logs: CommunicationLog[], period: PeriodFilter): TimelinePoint[] {
+  const { slotMs, count, label } = SLOT_CONFIG[period]
+  const now = Date.now()
+  const start = now - slotMs * count
+
+  const slots = Array.from({ length: count }, (_, i) => ({
+    label: label(new Date(start + i * slotMs)),
+    fullLabel: label(new Date(start + i * slotMs)),
+    count: 0,
+  }))
+
+  logs.forEach(log => {
+    const ts = new Date(log.created_at).getTime()
+    const idx = Math.floor((ts - start) / slotMs)
+    if (idx >= 0 && idx < count) slots[idx].count++
   })
 
-  return Array.from({ length: 24 }, (_, i) => {
-    const h = Math.floor(i / 2) + 9
-    const m = (i % 2) * 30
-    const key = `${String(h % 24).padStart(2, '0')}:${String(m).padStart(2, '0')}`
-    const period = h < 12 ? 'AM' : 'PM'
-    const h12 = h % 12 || 12
-    return {
-      label: key,
-      fullLabel: `${h12}:${String(m).padStart(2, '0')} ${period}`,
-      count: buckets[key] ?? 0,
-    }
-  })
+  return slots
 }
 
 export function LogExplorer() {
@@ -89,7 +119,10 @@ export function LogExplorer() {
     return () => clearInterval(interval)
   }, [autoRefresh, channel, filters, page, loadLogs])
 
-  const timelinePoints = useMemo(() => buildTimeline(logsPage.data), [logsPage.data])
+  const timelinePoints = useMemo(
+    () => buildTimeline(logsPage.data, filters.period),
+    [logsPage.data, filters.period]
+  )
 
   const handleChannelChange = useCallback((c: Channel) => {
     setChannel(c)

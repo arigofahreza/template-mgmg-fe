@@ -16,8 +16,8 @@ import { MonacoEditorWrapper, DEFAULT_HTML } from './MonacoEditorWrapper'
 import { EmailPreview } from './EmailPreview'
 import { VariablePanel } from './VariablePanel'
 import { useTemplates } from '@/lib/store/TemplateContext'
-import type { EmailTemplate } from '@/lib/store/types'
-import { generateId, extractVariables } from '@/lib/utils'
+import { extractVariables } from '@/lib/utils'
+import { createSegment } from '@/lib/api/segments'
 import { toast } from 'sonner'
 import { useTheme } from 'next-themes'
 import Link from 'next/link'
@@ -37,7 +37,7 @@ interface EmailEditorPageProps {
 
 export function EmailEditorPage({ templateId }: EmailEditorPageProps) {
   const router = useRouter()
-  const { state, dispatch } = useTemplates()
+  const { state } = useTemplates()
   const { theme } = useTheme()
   const editorRef = useRef<editor.IStandaloneCodeEditor | null>(null)
 
@@ -45,6 +45,7 @@ export function EmailEditorPage({ templateId }: EmailEditorPageProps) {
   const [html, setHtml] = useState(existing?.htmlContent ?? DEFAULT_HTML)
   const [isSaving, setIsSaving] = useState(false)
   const [activeTab, setActiveTab] = useState<'editor' | 'preview'>('editor')
+  const [kodeSegmen, setKodeSegmen] = useState('')
 
   const { register, handleSubmit, control, formState: { errors } } = useForm<EmailFormData>({
     resolver: zodResolver(formSchema),
@@ -81,29 +82,26 @@ export function EmailEditorPage({ templateId }: EmailEditorPageProps) {
       return
     }
     return new Promise<void>((resolve, reject) => {
-      handleSubmit((data) => {
+      handleSubmit(async (data) => {
         setIsSaving(true)
-        setTimeout(() => {
-          const now = new Date().toISOString()
-          const template: EmailTemplate = {
-            id: existing?.id ?? generateId('email'),
-            channel: 'email',
-            status,
-            createdAt: existing?.createdAt ?? now,
-            updatedAt: now,
-            htmlContent: html,
-            ...data,
-          }
-          if (existing) {
-            dispatch({ type: 'UPDATE_EMAIL', payload: template })
-          } else {
-            dispatch({ type: 'ADD_EMAIL', payload: template })
-          }
-          setIsSaving(false)
-          toast.success(status === 'active' ? 'Template published!' : 'Draft saved')
-          router.push('/email-templates')
+        try {
+          await createSegment({
+            nama_template: data.name,
+            kanal: 'email',
+            kode_segmen: kodeSegmen || null,
+            subject: data.subject,
+            body: html,
+            is_active: status === 'active',
+          })
+          toast.success(status === 'active' ? 'Segment published!' : 'Draft saved')
+          router.push('/templates')
           resolve()
-        }, 800)
+        } catch (err) {
+          toast.error(err instanceof Error ? err.message : 'Save failed')
+          reject(err)
+        } finally {
+          setIsSaving(false)
+        }
       }, reject)()
     })
   }
@@ -114,10 +112,10 @@ export function EmailEditorPage({ templateId }: EmailEditorPageProps) {
       <div className="flex-shrink-0 flex items-center justify-between px-6 py-3 border-b border-border bg-background">
         <div className="flex items-center gap-3">
           <Button variant="ghost" size="icon" className="h-8 w-8" asChild>
-            <Link href="/email-templates"><ArrowLeft className="h-4 w-4" /></Link>
+            <Link href="/templates"><ArrowLeft className="h-4 w-4" /></Link>
           </Button>
           <div>
-            <h1 className="text-sm font-semibold">{existing ? 'Edit Email Template' : 'Create Email Template'}</h1>
+            <h1 className="text-sm font-semibold">{existing ? 'Edit Email Segment' : 'Create Email Segment'}</h1>
             <p className="text-xs text-muted-foreground">HTML editor with live preview</p>
           </div>
         </div>
@@ -138,9 +136,18 @@ export function EmailEditorPage({ templateId }: EmailEditorPageProps) {
         <div className="border-r border-border overflow-y-auto">
           <div className="p-4 space-y-4">
             <div className="space-y-1.5">
-              <Label className="text-xs font-medium">Template Name *</Label>
+              <Label className="text-xs font-medium">Segment Name *</Label>
               <Input className="h-8 text-sm" placeholder="e.g. Welcome Email" {...register('name')} />
               {errors.name && <p className="text-destructive text-xs">{errors.name.message}</p>}
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs font-medium">Segment Code</Label>
+              <Input
+                className="h-8 text-sm"
+                placeholder="e.g. SEG_WELCOME"
+                value={kodeSegmen}
+                onChange={(e) => setKodeSegmen(e.target.value)}
+              />
             </div>
             <div className="space-y-1.5">
               <Label className="text-xs font-medium">Subject Line *</Label>
@@ -197,7 +204,8 @@ export function EmailEditorPage({ templateId }: EmailEditorPageProps) {
           </TabsList>
           <TabsContent value="editor" className="flex-1 min-h-0 mt-0 overflow-y-auto">
             <div className="p-4 space-y-3 border-b border-border">
-              <Input placeholder="Template name *" {...register('name')} />
+              <Input placeholder="Segment name *" {...register('name')} />
+              <Input placeholder="Segment code (optional)" value={kodeSegmen} onChange={(e) => setKodeSegmen(e.target.value)} />
               <Input placeholder="Subject line *" {...register('subject')} />
             </div>
             <div className="h-[60vh]">

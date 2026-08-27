@@ -14,8 +14,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { WhatsAppPreview } from './WhatsAppPreview'
 import { useTemplates } from '@/lib/store/TemplateContext'
-import { WhatsAppTemplate } from '@/lib/store/types'
-import { generateId, extractVariables } from '@/lib/utils'
+import { extractVariables } from '@/lib/utils'
+import { createSegment } from '@/lib/api/segments'
 import { toast } from 'sonner'
 import Link from 'next/link'
 
@@ -34,13 +34,14 @@ const VARIABLES = ['name', 'order_id', 'amount', 'date', 'company', 'otp', 'minu
 
 export function WhatsAppEditorPage({ templateId }: WhatsAppEditorPageProps) {
   const router = useRouter()
-  const { state, dispatch } = useTemplates()
+  const { state } = useTemplates()
   const existing = templateId ? state.whatsappTemplates.find(t => t.id === templateId) : undefined
   const [isSaving, setIsSaving] = useState(false)
   const [activeTab, setActiveTab] = useState<'editor' | 'preview'>('editor')
   const [message, setMessage] = useState(
     existing?.message ?? 'Hello {{name}},\n\nYour order {{order_id}} has been confirmed.\n\nThank you!'
   )
+  const [kodeSegmen, setKodeSegmen] = useState('')
 
   const { register, handleSubmit, setValue, formState: { errors } } = useForm<WAFormData>({
     resolver: zodResolver(waSchema),
@@ -66,34 +67,41 @@ export function WhatsAppEditorPage({ templateId }: WhatsAppEditorPageProps) {
   }
 
   const save = async (status: 'draft' | 'active') => {
-    handleSubmit((data) => {
+    handleSubmit(async (data) => {
       setIsSaving(true)
-      setTimeout(() => {
-        const now = new Date().toISOString()
-        const template: WhatsAppTemplate = {
-          id: existing?.id ?? generateId('wa'),
-          channel: 'whatsapp',
-          status,
-          createdAt: existing?.createdAt ?? now,
-          updatedAt: now,
-          variables,
-          ...data,
-        }
-        if (existing) dispatch({ type: 'UPDATE_WHATSAPP', payload: template })
-        else dispatch({ type: 'ADD_WHATSAPP', payload: template })
+      try {
+        await createSegment({
+          nama_template: data.name,
+          kanal: 'whatsapp',
+          kode_segmen: kodeSegmen || null,
+          body: data.message,
+          is_active: status === 'active',
+        })
+        toast.success(status === 'active' ? 'Segment published!' : 'Draft saved')
+        router.push('/templates')
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : 'Save failed')
+      } finally {
         setIsSaving(false)
-        toast.success(status === 'active' ? 'Template published!' : 'Draft saved')
-        router.push('/whatsapp-templates')
-      }, 800)
+      }
     })()
   }
 
   const EditorPanel = (
     <div className="space-y-4 p-4 overflow-y-auto h-full">
       <div className="space-y-1.5">
-        <Label className="text-xs font-medium">Template Name *</Label>
+        <Label className="text-xs font-medium">Segment Name *</Label>
         <Input className="h-8 text-sm" placeholder="e.g. Order Confirmation" {...register('name')} />
         {errors.name && <p className="text-destructive text-xs">{errors.name.message}</p>}
+      </div>
+      <div className="space-y-1.5">
+        <Label className="text-xs font-medium">Segment Code</Label>
+        <Input
+          className="h-8 text-sm"
+          placeholder="e.g. SEG_ORDER_CONFIRM"
+          value={kodeSegmen}
+          onChange={(e) => setKodeSegmen(e.target.value)}
+        />
       </div>
       <div className="space-y-1.5">
         <Label className="text-xs font-medium">Category</Label>
@@ -158,11 +166,11 @@ export function WhatsAppEditorPage({ templateId }: WhatsAppEditorPageProps) {
       <div className="flex-shrink-0 flex items-center justify-between px-6 py-3 border-b border-border bg-background">
         <div className="flex items-center gap-3">
           <Button variant="ghost" size="icon" className="h-8 w-8" asChild>
-            <Link href="/whatsapp-templates"><ArrowLeft className="h-4 w-4" /></Link>
+            <Link href="/templates"><ArrowLeft className="h-4 w-4" /></Link>
           </Button>
           <div>
-            <h1 className="text-sm font-semibold">{existing ? 'Edit WhatsApp Template' : 'Create WhatsApp Template'}</h1>
-            <p className="text-xs text-muted-foreground">Template editor with live phone preview</p>
+            <h1 className="text-sm font-semibold">{existing ? 'Edit WhatsApp Segment' : 'Create WhatsApp Segment'}</h1>
+            <p className="text-xs text-muted-foreground">Segment editor with live phone preview</p>
           </div>
         </div>
         <div className="flex items-center gap-2">

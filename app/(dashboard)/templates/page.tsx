@@ -1,120 +1,238 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useState, useEffect, useCallback, useMemo } from 'react'
 import Link from 'next/link'
-import { Plus, Mail, MessageCircle, Smartphone } from 'lucide-react'
+import { Plus, Mail, MessageCircle, Smartphone, Search, Trash2, Copy, MoreHorizontal } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { TemplateToolbar } from '@/components/templates/TemplateToolbar'
-import { TemplateTable } from '@/components/templates/TemplateTable'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Skeleton } from '@/components/ui/skeleton'
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { EmptyState } from '@/components/templates/EmptyState'
-import { useTemplates } from '@/lib/store/TemplateContext'
-import { EmailTemplate, WhatsAppTemplate, SMSTemplate, TemplateStatus } from '@/lib/store/types'
-import { generateId } from '@/lib/utils'
-import { calculateSMSSegments } from '@/lib/sms-utils'
+import { Segment, fetchTemplates, deleteTemplate, createSegment } from '@/lib/api/segments'
 import { toast } from 'sonner'
 import { useRole } from '@/hooks/useRole'
+import { cn } from '@/lib/utils'
 
 type Channel = 'email' | 'whatsapp' | 'sms'
 
-function useChannelState() {
-  const [search, setSearch] = useState('')
-  const [statusFilter, setStatusFilter] = useState<TemplateStatus | 'all'>('all')
-  const [sortBy, setSortBy] = useState<'updatedAt' | 'name'>('updatedAt')
-  const reset = () => { setSearch(''); setStatusFilter('all'); setSortBy('updatedAt') }
-  return { search, setSearch, statusFilter, setStatusFilter, sortBy, setSortBy, reset }
+const CHANNEL_BADGE: Record<string, string> = {
+  email: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
+  whatsapp: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
+  sms: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400',
+}
+
+const createLinks: Record<Channel, string> = {
+  email: '/email-templates/new',
+  whatsapp: '/whatsapp-templates/new',
+  sms: '/sms-templates/new',
 }
 
 export default function TemplatesPage() {
-  const { state, dispatch } = useTemplates()
   const { isMaker } = useRole()
   const [activeTab, setActiveTab] = useState<Channel>('email')
+  const [all, setAll] = useState<Segment[]>([])
+  const [loading, setLoading] = useState(false)
+  const [search, setSearch] = useState('')
+  const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all')
 
-  const email = useChannelState()
-  const wa = useChannelState()
-  const sms = useChannelState()
+  const load = useCallback(async () => {
+    setLoading(true)
+    try {
+      const data = await fetchTemplates()
+      setAll(data)
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Failed to load segments')
+    } finally {
+      setLoading(false)
+    }
+  }, [])
 
-  const filteredEmail = useMemo(() => {
-    let list = [...state.emailTemplates]
-    if (email.search) list = list.filter(t => t.name.toLowerCase().includes(email.search.toLowerCase()) || t.subject.toLowerCase().includes(email.search.toLowerCase()))
-    if (email.statusFilter !== 'all') list = list.filter(t => t.status === email.statusFilter)
-    list.sort((a, b) => email.sortBy === 'name' ? a.name.localeCompare(b.name) : new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())
-    return list
-  }, [state.emailTemplates, email.search, email.statusFilter, email.sortBy])
+  useEffect(() => { load() }, [load])
 
-  const filteredWA = useMemo(() => {
-    let list = [...state.whatsappTemplates]
-    if (wa.search) list = list.filter(t => t.name.toLowerCase().includes(wa.search.toLowerCase()) || t.message.toLowerCase().includes(wa.search.toLowerCase()))
-    if (wa.statusFilter !== 'all') list = list.filter(t => t.status === wa.statusFilter)
-    list.sort((a, b) => wa.sortBy === 'name' ? a.name.localeCompare(b.name) : new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())
-    return list
-  }, [state.whatsappTemplates, wa.search, wa.statusFilter, wa.sortBy])
+  const filtered = useMemo(() => {
+    return all.filter(s => {
+      if (s.kanal !== activeTab) return false
+      if (search && !s.nama_template.toLowerCase().includes(search.toLowerCase())) return false
+      if (statusFilter === 'active' && !s.is_active) return false
+      if (statusFilter === 'inactive' && s.is_active) return false
+      return true
+    })
+  }, [all, activeTab, search, statusFilter])
 
-  const filteredSMS = useMemo(() => {
-    let list = [...state.smsTemplates]
-    if (sms.search) list = list.filter(t => t.name.toLowerCase().includes(sms.search.toLowerCase()) || t.message.toLowerCase().includes(sms.search.toLowerCase()))
-    if (sms.statusFilter !== 'all') list = list.filter(t => t.status === sms.statusFilter)
-    list.sort((a, b) => sms.sortBy === 'name' ? a.name.localeCompare(b.name) : new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())
-    return list
-  }, [state.smsTemplates, sms.search, sms.statusFilter, sms.sortBy])
-
-  const handleDeleteEmail = (id: string) => { dispatch({ type: 'DELETE_EMAIL', payload: id }); toast.success('Template deleted') }
-  const handleDuplicateEmail = (template: EmailTemplate) => {
-    dispatch({ type: 'ADD_EMAIL', payload: { ...template, id: generateId('email'), name: `${template.name} (Copy)`, status: 'draft', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() } })
-    toast.success('Template duplicated')
-  }
-  const handleArchiveEmail = (id: string) => {
-    const tpl = state.emailTemplates.find(t => t.id === id)
-    if (!tpl) return
-    dispatch({ type: 'UPDATE_EMAIL', payload: { ...tpl, status: 'archived', updatedAt: new Date().toISOString() } })
-    toast.success('Template archived')
-  }
-
-  const handleDeleteWA = (id: string) => { dispatch({ type: 'DELETE_WHATSAPP', payload: id }); toast.success('Template deleted') }
-  const handleDuplicateWA = (template: WhatsAppTemplate) => {
-    dispatch({ type: 'ADD_WHATSAPP', payload: { ...template, id: generateId('wa'), name: `${template.name} (Copy)`, status: 'draft', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() } })
-    toast.success('Template duplicated')
-  }
-  const handleArchiveWA = (id: string) => {
-    const tpl = state.whatsappTemplates.find(t => t.id === id)
-    if (!tpl) return
-    dispatch({ type: 'UPDATE_WHATSAPP', payload: { ...tpl, status: 'archived', updatedAt: new Date().toISOString() } })
-    toast.success('Template archived')
+  const handleDelete = async (seg: Segment) => {
+    if (!confirm(`Delete segment "${seg.nama_template}"?`)) return
+    try {
+      await deleteTemplate(seg.id)
+      toast.success('Segment deleted')
+      load()
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Delete failed')
+    }
   }
 
-  const handleDeleteSMS = (id: string) => { dispatch({ type: 'DELETE_SMS', payload: id }); toast.success('Template deleted') }
-  const handleDuplicateSMS = (template: SMSTemplate) => {
-    const { segments, characterCount } = calculateSMSSegments(template.message)
-    dispatch({ type: 'ADD_SMS', payload: { ...template, id: generateId('sms'), name: `${template.name} (Copy)`, status: 'draft', segments, characterCount, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() } })
-    toast.success('Template duplicated')
-  }
-  const handleArchiveSMS = (id: string) => {
-    const tpl = state.smsTemplates.find(t => t.id === id)
-    if (!tpl) return
-    dispatch({ type: 'UPDATE_SMS', payload: { ...tpl, status: 'archived', updatedAt: new Date().toISOString() } })
-    toast.success('Template archived')
+  const handleDuplicate = async (seg: Segment) => {
+    try {
+      await createSegment({
+        nama_template: `${seg.nama_template} (Copy)`,
+        kanal: seg.kanal,
+        kode_segmen: seg.kode_segmen,
+        subject: seg.subject,
+        body: seg.body,
+        is_active: false,
+      })
+      toast.success('Segment duplicated')
+      load()
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Duplicate failed')
+    }
   }
 
-  const createLinks: Record<Channel, string> = {
-    email: '/email-templates/new',
-    whatsapp: '/whatsapp-templates/new',
-    sms: '/sms-templates/new',
+  const SegmentTable = ({ list }: { list: Segment[] }) => (
+    <div className="bg-card border border-border rounded-xl overflow-hidden">
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="border-b border-border bg-muted/30">
+              {['Name', 'Code', 'Subject', 'Status', 'Created', ''].map((h, i) => (
+                <th key={i} className={cn(
+                  'text-left py-2.5 px-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide',
+                  i === 0 && 'pl-4',
+                  i === 5 && 'pr-4 w-10',
+                )}>
+                  {h}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {loading ? (
+              Array.from({ length: 6 }).map((_, i) => (
+                <tr key={i} className="border-b border-border">
+                  {Array.from({ length: 6 }).map((__, j) => (
+                    <td key={j} className="py-3 px-3"><Skeleton className="h-3 w-full rounded" /></td>
+                  ))}
+                </tr>
+              ))
+            ) : list.map((seg) => (
+              <tr key={seg.id} className="border-b border-border last:border-0 hover:bg-muted/20 transition-colors group">
+                <td className="py-3 pl-4 px-3">
+                  <div className="flex items-center gap-2">
+                    <span className={cn('text-[10px] font-semibold px-1.5 py-0.5 rounded-full capitalize', CHANNEL_BADGE[seg.kanal] ?? 'bg-muted text-muted-foreground')}>
+                      {seg.kanal}
+                    </span>
+                    <span className="font-medium text-foreground">{seg.nama_template}</span>
+                  </div>
+                </td>
+                <td className="py-3 px-3 text-xs font-mono text-muted-foreground">{seg.kode_segmen ?? '—'}</td>
+                <td className="py-3 px-3 text-xs text-muted-foreground truncate max-w-[200px]">{seg.subject ?? '—'}</td>
+                <td className="py-3 px-3">
+                  <span className={cn(
+                    'text-[10px] font-semibold px-1.5 py-0.5 rounded-full',
+                    seg.is_active
+                      ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
+                      : 'bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400',
+                  )}>
+                    {seg.is_active ? 'Active' : 'Inactive'}
+                  </span>
+                </td>
+                <td className="py-3 px-3 text-xs text-muted-foreground">
+                  {new Date(seg.created_at).toLocaleDateString()}
+                </td>
+                <td className="py-3 px-3 pr-4">
+                  {isMaker && (
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="icon" className="h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity">
+                          <MoreHorizontal className="h-4 w-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" className="w-36">
+                        <DropdownMenuItem onClick={() => handleDuplicate(seg)} className="gap-2">
+                          <Copy className="h-3.5 w-3.5" /> Duplicate
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem onClick={() => handleDelete(seg)} className="gap-2 text-destructive focus:text-destructive">
+                          <Trash2 className="h-3.5 w-3.5" /> Delete
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  )
+
+  const TabPanel = ({ channel, icon: Icon }: { channel: Channel; icon: typeof Mail }) => {
+    const list = filtered
+    const isEmpty = !loading && list.length === 0 && !search && statusFilter === 'all'
+    const noMatch = !loading && list.length === 0 && (search || statusFilter !== 'all')
+    return (
+      <div className="space-y-4">
+        {isEmpty ? (
+          <EmptyState
+            icon={Icon}
+            title={`No ${channel} segments yet`}
+            description={`Create your first ${channel} segment to get started.`}
+            createHref={isMaker ? createLinks[channel] : undefined}
+            createLabel={isMaker ? `Create ${channel.charAt(0).toUpperCase() + channel.slice(1)} Segment` : undefined}
+          />
+        ) : noMatch ? (
+          <div className="text-center py-12 text-muted-foreground text-sm">No segments match your filters.</div>
+        ) : (
+          <SegmentTable list={list} />
+        )}
+      </div>
+    )
   }
 
   return (
     <div className="space-y-6">
       <div className="flex items-start justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Templates</h1>
-          <p className="text-muted-foreground text-sm mt-1">Create and manage Email, WhatsApp, and SMS templates.</p>
+          <h1 className="text-2xl font-bold tracking-tight">Segments</h1>
+          <p className="text-muted-foreground text-sm mt-1">Create and manage Email, WhatsApp, and SMS segments.</p>
         </div>
         {isMaker && (
           <Button asChild className="bg-primary hover:bg-primary/90 text-primary-foreground gap-2 h-9">
             <Link href={createLinks[activeTab]}>
-              <Plus className="h-4 w-4" /> Create Template
+              <Plus className="h-4 w-4" /> Create Segment
             </Link>
           </Button>
         )}
+      </div>
+
+      {/* Filters */}
+      <div className="flex items-center gap-2 flex-wrap">
+        <div className="relative flex-1 min-w-[200px] max-w-[280px]">
+          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+          <Input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search segments..."
+            className="pl-8 h-8 text-sm"
+          />
+        </div>
+        <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as typeof statusFilter)}>
+          <SelectTrigger className="h-8 text-xs w-[120px]">
+            <SelectValue placeholder="All status" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Status</SelectItem>
+            <SelectItem value="active">Active</SelectItem>
+            <SelectItem value="inactive">Inactive</SelectItem>
+          </SelectContent>
+        </Select>
+        <span className="text-xs text-muted-foreground ml-auto">
+          {filtered.length} segment{filtered.length !== 1 ? 's' : ''}
+        </span>
       </div>
 
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as Channel)}>
@@ -130,52 +248,14 @@ export default function TemplatesPage() {
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="email" className="mt-4 space-y-4">
-          <TemplateToolbar
-            search={email.search} onSearchChange={email.setSearch}
-            statusFilter={email.statusFilter} onStatusFilterChange={email.setStatusFilter}
-            sortBy={email.sortBy} onSortByChange={email.setSortBy}
-            count={filteredEmail.length}
-          />
-          {filteredEmail.length === 0 && !email.search && email.statusFilter === 'all' ? (
-            <EmptyState icon={Mail} title="No email templates yet" description="Create your first HTML email template to get started." createHref={isMaker ? '/email-templates/new' : undefined} createLabel={isMaker ? 'Create Email Template' : undefined} />
-          ) : filteredEmail.length === 0 ? (
-            <div className="text-center py-12 text-muted-foreground text-sm">No templates match your filters.</div>
-          ) : (
-            <TemplateTable templates={filteredEmail} channel="email" onDelete={handleDeleteEmail} onDuplicate={(t) => handleDuplicateEmail(t as EmailTemplate)} onArchive={handleArchiveEmail} editBasePath="/email-templates" />
-          )}
+        <TabsContent value="email" className="mt-4">
+          <TabPanel channel="email" icon={Mail} />
         </TabsContent>
-
-        <TabsContent value="whatsapp" className="mt-4 space-y-4">
-          <TemplateToolbar
-            search={wa.search} onSearchChange={wa.setSearch}
-            statusFilter={wa.statusFilter} onStatusFilterChange={wa.setStatusFilter}
-            sortBy={wa.sortBy} onSortByChange={wa.setSortBy}
-            count={filteredWA.length}
-          />
-          {filteredWA.length === 0 && !wa.search && wa.statusFilter === 'all' ? (
-            <EmptyState icon={MessageCircle} title="No WhatsApp templates yet" description="Create reusable WhatsApp message templates for your customer communications." createHref={isMaker ? '/whatsapp-templates/new' : undefined} createLabel={isMaker ? 'Create WhatsApp Template' : undefined} />
-          ) : filteredWA.length === 0 ? (
-            <div className="text-center py-12 text-muted-foreground text-sm">No templates match your filters.</div>
-          ) : (
-            <TemplateTable templates={filteredWA} channel="whatsapp" onDelete={handleDeleteWA} onDuplicate={(t) => handleDuplicateWA(t as WhatsAppTemplate)} onArchive={handleArchiveWA} editBasePath="/whatsapp-templates" />
-          )}
+        <TabsContent value="whatsapp" className="mt-4">
+          <TabPanel channel="whatsapp" icon={MessageCircle} />
         </TabsContent>
-
-        <TabsContent value="sms" className="mt-4 space-y-4">
-          <TemplateToolbar
-            search={sms.search} onSearchChange={sms.setSearch}
-            statusFilter={sms.statusFilter} onStatusFilterChange={sms.setStatusFilter}
-            sortBy={sms.sortBy} onSortByChange={sms.setSortBy}
-            count={filteredSMS.length}
-          />
-          {filteredSMS.length === 0 && !sms.search && sms.statusFilter === 'all' ? (
-            <EmptyState icon={Smartphone} title="No SMS templates yet" description="Create reusable SMS message templates with automatic character counting." createHref={isMaker ? '/sms-templates/new' : undefined} createLabel={isMaker ? 'Create SMS Template' : undefined} />
-          ) : filteredSMS.length === 0 ? (
-            <div className="text-center py-12 text-muted-foreground text-sm">No templates match your filters.</div>
-          ) : (
-            <TemplateTable templates={filteredSMS} channel="sms" onDelete={handleDeleteSMS} onDuplicate={(t) => handleDuplicateSMS(t as SMSTemplate)} onArchive={handleArchiveSMS} editBasePath="/sms-templates" />
-          )}
+        <TabsContent value="sms" className="mt-4">
+          <TabPanel channel="sms" icon={Smartphone} />
         </TabsContent>
       </Tabs>
     </div>

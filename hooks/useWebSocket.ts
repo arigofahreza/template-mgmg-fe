@@ -1,10 +1,9 @@
 'use client'
 
 import { useEffect, useRef, useState, useCallback } from 'react'
-import { WsMessage, LiveEvent, LiveChannel, WsStatus } from '@/lib/types/live-view'
+import { LiveEvent, LiveChannel, WsStatus } from '@/lib/types/live-view'
 import { getAuthToken } from '@/lib/auth'
 
-const MAX_MESSAGES = 200
 const RECONNECT_DELAY_MS = 3000
 
 function getWsBaseUrl(): string {
@@ -12,30 +11,54 @@ function getWsBaseUrl(): string {
   return apiUrl.replace(/^http(s?)/, 'ws$1')
 }
 
-const EMPTY_MESSAGES: Record<LiveChannel, LiveEvent[]> = { email: [], wa: [], sms: [] }
-
-export function useWebSocket(): {
-  messages: Record<LiveChannel, LiveEvent[]>
-  status: WsStatus
-  clear: (channel?: LiveChannel) => void
-} {
-  const [messages, setMessages] = useState<Record<LiveChannel, LiveEvent[]>>(() => ({ email: [], wa: [], sms: [] }))
+export function useWebSocket(
+  channel: LiveChannel,
+  onMessage: (event: LiveEvent) => void
+): { status: WsStatus } {
   const [status, setStatus] = useState<WsStatus>('disconnected')
   const wsRef = useRef<WebSocket | null>(null)
   const retryRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const unmountedRef = useRef(false)
+  const onMessageRef = useRef(onMessage)
+  // connectRef breaks the self-reference closure (react-hooks/immutability)
+  const connectRef = useRef<((ch: LiveChannel) => void) | null>(null)
 
-  const connect = useCallback(() => {
+  // Keep onMessageRef in sync after every render (avoids ref-during-render lint error)
+  useEffect(() => {
+    onMessageRef.current = onMessage
+  })
+
+  const closeWs = useCallback(() => {
+    if (retryRef.current) {
+      clearTimeout(retryRef.current)
+      retryRef.current = null
+    }
+    if (wsRef.current) {
+      wsRef.current.onclose = null  // prevent auto-reconnect on explicit close
+      wsRef.current.onerror = null
+      wsRef.current.onmessage = null
+      wsRef.current.close()
+      wsRef.current = null
+    }
+  }, [])
+
+  const connect = useCallback((ch: LiveChannel) => {
     if (unmountedRef.current) return
-    if (wsRef.current?.readyState === WebSocket.CONNECTING || wsRef.current?.readyState === WebSocket.OPEN) return
+    if (
+      wsRef.current?.readyState === WebSocket.CONNECTING ||
+      wsRef.current?.readyState === WebSocket.OPEN
+    ) return
+
     const token = getAuthToken()
     if (!token) {
-      retryRef.current = setTimeout(connect, RECONNECT_DELAY_MS)
+      retryRef.current = setTimeout(() => connectRef.current?.(ch), RECONNECT_DELAY_MS)
       return
     }
 
     setStatus('connecting')
-    const ws = new WebSocket(`${getWsBaseUrl()}/api/v1/ws/live-view?token=${token}`)
+    const ws = new WebSocket(
+      `${getWsBaseUrl()}/api/v1/ws/live-view?channel=${ch}&token=${encodeURIComponent(token)}`
+    )
     wsRef.current = ws
 
     ws.onopen = () => {
@@ -45,13 +68,9 @@ export function useWebSocket(): {
     ws.onmessage = (ev: MessageEvent) => {
       if (unmountedRef.current) return
       try {
-        const msg: WsMessage = JSON.parse(ev.data as string)
+        const msg = JSON.parse(ev.data as string)
         if (msg.type === 'notification' && msg.data) {
-          const event = msg.data
-          setMessages(prev => {
-            const updated = [...prev[event.channel], event].slice(-MAX_MESSAGES)
-            return { ...prev, [event.channel]: updated }
-          })
+          onMessageRef.current(msg.data as LiveEvent)
         }
       } catch { /* ignore malformed */ }
     }
@@ -62,28 +81,28 @@ export function useWebSocket(): {
 
     ws.onclose = () => {
       if (unmountedRef.current) return
-      setStatus(s => s === 'error' ? 'error' : 'disconnected')
-      retryRef.current = setTimeout(connect, RECONNECT_DELAY_MS)
+      setStatus(s => (s === 'error' ? 'error' : 'disconnected'))
+      retryRef.current = setTimeout(() => connectRef.current?.(ch), RECONNECT_DELAY_MS)
     }
-  }, [])
+  }, [])  // stable — channel as arg, connectRef for self-reference
+
+  // Keep connectRef in sync with latest connect instance
+  useEffect(() => {
+    connectRef.current = connect
+  })
 
   useEffect(() => {
     unmountedRef.current = false
-    connect()
+    closeWs()
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setStatus('disconnected')
+    connect(channel)
+
     return () => {
       unmountedRef.current = true
-      if (retryRef.current) clearTimeout(retryRef.current)
-      if (wsRef.current) wsRef.current.close()
+      closeWs()
     }
-  }, [connect])
+  }, [channel, connect, closeWs])
 
-  const clear = useCallback((channel?: LiveChannel) => {
-    if (channel) {
-      setMessages(prev => ({ ...prev, [channel]: [] }))
-    } else {
-      setMessages({ email: [], wa: [], sms: [] })
-    }
-  }, [])
-
-  return { messages, status, clear }
+  return { status }
 }

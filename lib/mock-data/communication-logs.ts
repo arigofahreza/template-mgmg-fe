@@ -14,28 +14,6 @@ function deliveredAt(t: string): string {
   const d = new Date(t); d.setSeconds(d.getSeconds() + 3); return d.toISOString()
 }
 
-const smsTemplates = [
-  { id: 'tpl-sms-001', name: 'OTP Verification' },
-  { id: 'tpl-sms-002', name: 'Payment Reminder' },
-  { id: 'tpl-sms-003', name: 'Transaction Success' },
-  { id: 'tpl-sms-004', name: 'Delivery Notification' },
-  { id: 'tpl-sms-005', name: 'Account Verification' },
-]
-const waTemplates = [
-  { id: 'tpl-wa-001', name: 'Order Confirmation' },
-  { id: 'tpl-wa-002', name: 'Payment Reminder' },
-  { id: 'tpl-wa-003', name: 'Delivery Update' },
-  { id: 'tpl-wa-004', name: 'OTP Verification' },
-  { id: 'tpl-wa-005', name: 'Customer Support' },
-]
-const emailTemplates = [
-  { id: 'tpl-em-001', name: 'Welcome Email' },
-  { id: 'tpl-em-002', name: 'Invoice Notification' },
-  { id: 'tpl-em-003', name: 'Password Reset' },
-  { id: 'tpl-em-004', name: 'Monthly Report' },
-  { id: 'tpl-em-005', name: 'Account Verification' },
-]
-
 const phones = [
   '+628123456789', '+628234567890', '+628345678901', '+628456789012',
   '+628567890123', '+628678901234', '+628789012345', '+628890123456',

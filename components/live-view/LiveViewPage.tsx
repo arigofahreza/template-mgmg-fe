@@ -1,27 +1,120 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useCallback } from 'react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Mail, MessageCircle, Smartphone, Wifi, WifiOff, Loader2, X } from 'lucide-react'
+import { Mail, MessageCircle, Smartphone, Wifi, WifiOff, Loader2, X, Hash, FileText, User, PhoneCall, Clock, CheckCircle2 } from 'lucide-react'
 import { useWebSocket } from '@/hooks/useWebSocket'
 import { PhoneMockup } from './PhoneMockup'
 import { WAFeed } from './WAFeed'
 import { SMSFeed } from './SMSFeed'
 import { EmailInbox } from './EmailInbox'
-import type { LiveChannel } from '@/lib/types/live-view'
+import type { LiveChannel, LiveEvent } from '@/lib/types/live-view'
 import { cn } from '@/lib/utils'
 
+const MAX_MESSAGES = 200
+
+function formatTs(ts: string | undefined): string {
+  if (!ts) return '—'
+  const d = new Date(ts.replace(' ', 'T'))
+  if (isNaN(d.getTime())) return ts
+  return d.toLocaleString('id-ID', {
+    day: '2-digit', month: 'short', year: 'numeric',
+    hour: '2-digit', minute: '2-digit', second: '2-digit',
+  })
+}
+
+function EventMetadataCard({ event, channel }: { event: LiveEvent; channel: LiveChannel }) {
+  const rows: { icon: React.ReactNode; label: string; value: string; mono?: boolean }[] = [
+    {
+      icon: <Hash className="h-3 w-3" />,
+      label: 'Event ID',
+      value: event.event_id ?? event.id,
+      mono: true,
+    },
+    ...(event.template_id ? [{
+      icon: <FileText className="h-3 w-3" />,
+      label: 'Template ID',
+      value: event.template_id,
+      mono: true,
+    }] : []),
+    {
+      icon: <User className="h-3 w-3" />,
+      label: 'Sender',
+      value: event.sender ?? event.from_name ?? '—',
+    },
+    {
+      icon: <PhoneCall className="h-3 w-3" />,
+      label: 'Receiver',
+      value: event.receiver ?? event.to ?? '—',
+    },
+    {
+      icon: <Clock className="h-3 w-3" />,
+      label: 'Timestamp',
+      value: formatTs(event.timestamp),
+    },
+    {
+      icon: <CheckCircle2 className="h-3 w-3" />,
+      label: 'Status',
+      value: event.status,
+    },
+  ]
+
+  const channelLabel = channel === 'wa' ? 'WhatsApp' : 'SMS'
+
+  return (
+    <div className="bg-card border border-border rounded-xl overflow-hidden w-64 flex-shrink-0 self-start">
+      <div className="px-4 py-3 border-b border-border">
+        <p className="text-xs font-semibold text-foreground">Latest {channelLabel} Event</p>
+      </div>
+      <div className="divide-y divide-border">
+        {rows.map(r => (
+          <div key={r.label} className="px-4 py-2.5 flex items-start gap-2.5">
+            <span className="text-muted-foreground mt-0.5 flex-shrink-0">{r.icon}</span>
+            <div className="min-w-0 flex-1">
+              <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5">{r.label}</p>
+              <p className={cn(
+                'text-xs text-foreground break-all leading-snug',
+                r.mono && 'font-mono text-[10px]'
+              )}>
+                {r.value}
+              </p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 export function LiveViewPage() {
-  const { messages, status, clear } = useWebSocket()
   const [activeTab, setActiveTab] = useState<LiveChannel>('email')
+  const [messages, setMessages] = useState<Record<LiveChannel, LiveEvent[]>>({
+    email: [],
+    wa: [],
+    sms: [],
+  })
+
+  const handleMessage = useCallback((event: LiveEvent) => {
+    setMessages(prev => {
+      const ch = event.channel in prev ? event.channel : 'email'
+      return {
+        ...prev,
+        [ch]: [...prev[ch], event].slice(-MAX_MESSAGES),
+      }
+    })
+  }, [])
+
+  const { status } = useWebSocket(activeTab, handleMessage)
 
   const counts = {
     email: messages.email.length,
     wa: messages.wa.length,
     sms: messages.sms.length,
   }
+
+  const clearActive = () => setMessages(prev => ({ ...prev, [activeTab]: [] }))
 
   const StatusIcon =
     status === 'connected' ? Wifi :
@@ -32,6 +125,9 @@ export function LiveViewPage() {
     status === 'connected' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' :
     status === 'connecting' ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400' :
     'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
+
+  const latestWA  = messages.wa[messages.wa.length - 1]
+  const latestSMS = messages.sms[messages.sms.length - 1]
 
   return (
     <div className="space-y-6">
@@ -51,7 +147,7 @@ export function LiveViewPage() {
           <Button
             size="sm"
             variant="outline"
-            onClick={() => clear(activeTab)}
+            onClick={clearActive}
             className="h-8 gap-1.5 text-xs"
           >
             <X className="h-3 w-3" />
@@ -92,37 +188,28 @@ export function LiveViewPage() {
           </TabsTrigger>
         </TabsList>
 
-        {/* Email tab — inbox list */}
+        {/* Email tab */}
         <TabsContent value="email" className="mt-4">
-          <div className="bg-card border border-border rounded-xl overflow-hidden">
-            <div className="px-4 py-3 border-b border-border flex items-center justify-between">
-              <h2 className="text-sm font-semibold flex items-center gap-2">
-                <Mail className="h-4 w-4 text-primary" />
-                Inbox
-              </h2>
-              <span className="text-xs text-muted-foreground">{counts.email} message{counts.email !== 1 ? 's' : ''}</span>
-            </div>
-            <div className="max-h-[600px] overflow-y-auto">
-              <EmailInbox events={messages.email} />
-            </div>
-          </div>
+          <EmailInbox events={messages.email} />
         </TabsContent>
 
-        {/* WhatsApp tab — phone mockup */}
+        {/* WhatsApp tab */}
         <TabsContent value="wa" className="mt-4">
-          <div className="flex justify-center py-4">
+          <div className="flex gap-6 items-start justify-center flex-wrap">
             <PhoneMockup channel="wa">
               <WAFeed events={messages.wa} />
             </PhoneMockup>
+            {latestWA && <EventMetadataCard event={latestWA} channel="wa" />}
           </div>
         </TabsContent>
 
-        {/* SMS tab — phone mockup */}
+        {/* SMS tab */}
         <TabsContent value="sms" className="mt-4">
-          <div className="flex justify-center py-4">
+          <div className="flex gap-6 items-start justify-center flex-wrap">
             <PhoneMockup channel="sms">
               <SMSFeed events={messages.sms} />
             </PhoneMockup>
+            {latestSMS && <EventMetadataCard event={latestSMS} channel="sms" />}
           </div>
         </TabsContent>
       </Tabs>

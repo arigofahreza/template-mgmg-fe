@@ -24,6 +24,7 @@ async function request<T>(
     // Token expired or invalid — force logout
     if (typeof window !== 'undefined') {
       import('./auth').then(m => m.clearAuthCookie())
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.href = '/login'
     }
     throw new Error('Unauthorized')

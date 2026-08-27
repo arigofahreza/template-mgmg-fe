@@ -13,9 +13,9 @@ import { Textarea } from '@/components/ui/textarea'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { SMSPreview } from './SMSPreview'
 import { useTemplates } from '@/lib/store/TemplateContext'
-import { SMSTemplate } from '@/lib/store/types'
-import { generateId, extractVariables, cn } from '@/lib/utils'
+import { cn } from '@/lib/utils'
 import { calculateSMSSegments } from '@/lib/sms-utils'
+import { createSegment } from '@/lib/api/segments'
 import { toast } from 'sonner'
 import Link from 'next/link'
 
@@ -33,13 +33,14 @@ const VARIABLES = ['company', 'otp', 'minutes', 'name', 'amount', 'due_date', 'r
 
 export function SMSEditorPage({ templateId }: SMSEditorPageProps) {
   const router = useRouter()
-  const { state, dispatch } = useTemplates()
+  const { state } = useTemplates()
   const existing = templateId ? state.smsTemplates.find(t => t.id === templateId) : undefined
   const [isSaving, setIsSaving] = useState(false)
   const [activeTab, setActiveTab] = useState<'editor' | 'preview'>('editor')
   const [message, setMessage] = useState(
     existing?.message ?? 'Your {{company}} verification code is {{otp}}. Valid for {{minutes}} minutes.'
   )
+  const [kodeSegmen, setKodeSegmen] = useState('')
 
   const { register, handleSubmit, setValue, formState: { errors } } = useForm<SMSFormData>({
     resolver: zodResolver(smsSchema),
@@ -50,7 +51,6 @@ export function SMSEditorPage({ templateId }: SMSEditorPageProps) {
   })
 
   const { characterCount, segments, isUnicode } = calculateSMSSegments(message)
-  const variables = extractVariables(message)
 
   const maxSingle = isUnicode ? 70 : 160
   const charProgress = (characterCount / maxSingle) * 100
@@ -67,37 +67,41 @@ export function SMSEditorPage({ templateId }: SMSEditorPageProps) {
   }
 
   const save = async (status: 'draft' | 'active') => {
-    handleSubmit((data) => {
+    handleSubmit(async (data) => {
       setIsSaving(true)
-      setTimeout(() => {
-        const { characterCount, segments } = calculateSMSSegments(data.message)
-        const now = new Date().toISOString()
-        const template: SMSTemplate = {
-          id: existing?.id ?? generateId('sms'),
-          channel: 'sms',
-          status,
-          createdAt: existing?.createdAt ?? now,
-          updatedAt: now,
-          characterCount,
-          segments,
-          variables,
-          ...data,
-        }
-        if (existing) dispatch({ type: 'UPDATE_SMS', payload: template })
-        else dispatch({ type: 'ADD_SMS', payload: template })
+      try {
+        await createSegment({
+          nama_template: data.name,
+          kanal: 'sms',
+          kode_segmen: kodeSegmen || null,
+          body: data.message,
+          is_active: status === 'active',
+        })
+        toast.success(status === 'active' ? 'Segment published!' : 'Draft saved')
+        router.push('/templates')
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : 'Save failed')
+      } finally {
         setIsSaving(false)
-        toast.success(status === 'active' ? 'Template published!' : 'Draft saved')
-        router.push('/sms-templates')
-      }, 800)
+      }
     })()
   }
 
   const EditorPanel = (
     <div className="space-y-4 p-4 overflow-y-auto h-full">
       <div className="space-y-1.5">
-        <Label className="text-xs font-medium">Template Name *</Label>
+        <Label className="text-xs font-medium">Segment Name *</Label>
         <Input className="h-8 text-sm" placeholder="e.g. OTP Verification" {...register('name')} />
         {errors.name && <p className="text-destructive text-xs">{errors.name.message}</p>}
+      </div>
+      <div className="space-y-1.5">
+        <Label className="text-xs font-medium">Segment Code</Label>
+        <Input
+          className="h-8 text-sm"
+          placeholder="e.g. SEG_OTP"
+          value={kodeSegmen}
+          onChange={(e) => setKodeSegmen(e.target.value)}
+        />
       </div>
 
       {/* Variables */}
@@ -163,10 +167,10 @@ export function SMSEditorPage({ templateId }: SMSEditorPageProps) {
       <div className="flex-shrink-0 flex items-center justify-between px-6 py-3 border-b border-border bg-background">
         <div className="flex items-center gap-3">
           <Button variant="ghost" size="icon" className="h-8 w-8" asChild>
-            <Link href="/sms-templates"><ArrowLeft className="h-4 w-4" /></Link>
+            <Link href="/templates"><ArrowLeft className="h-4 w-4" /></Link>
           </Button>
           <div>
-            <h1 className="text-sm font-semibold">{existing ? 'Edit SMS Template' : 'Create SMS Template'}</h1>
+            <h1 className="text-sm font-semibold">{existing ? 'Edit SMS Segment' : 'Create SMS Segment'}</h1>
             <p className="text-xs text-muted-foreground">SMS editor with character counter and phone preview</p>
           </div>
         </div>
