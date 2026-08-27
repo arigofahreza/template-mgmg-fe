@@ -32,6 +32,10 @@ export function UserAssignmentTable({ users, roles, onUsersChange }: Props) {
   }
 
   const saveEdit = async (user: AdminUser) => {
+    if (editRole === user.role) {
+      cancelEdit()
+      return
+    }
     setSaving(true)
     try {
       const updated = await adminApi.updateUser(user.id, { role: editRole })
@@ -124,12 +128,14 @@ export function UserAssignmentTable({ users, roles, onUsersChange }: Props) {
                         <Button
                           variant="ghost" size="sm" className="h-7 w-7 p-0 text-green-600"
                           onClick={() => saveEdit(user)} disabled={saving}
+                          aria-label="Save role change"
                         >
                           <Check className="h-3.5 w-3.5" />
                         </Button>
                         <Button
                           variant="ghost" size="sm" className="h-7 w-7 p-0"
                           onClick={cancelEdit} disabled={saving}
+                          aria-label="Cancel edit"
                         >
                           <X className="h-3.5 w-3.5" />
                         </Button>
@@ -139,12 +145,14 @@ export function UserAssignmentTable({ users, roles, onUsersChange }: Props) {
                         <Button
                           variant="ghost" size="sm" className="h-7 w-7 p-0"
                           onClick={() => startEdit(user)} disabled={!user.is_active}
+                          aria-label="Edit role"
                         >
                           <Pencil className="h-3.5 w-3.5" />
                         </Button>
                         <Button
                           variant="ghost" size="sm" className="h-7 w-7 p-0 text-destructive hover:text-destructive"
                           onClick={() => handleDeactivate(user)} disabled={!user.is_active}
+                          aria-label="Deactivate user"
                         >
                           <UserX className="h-3.5 w-3.5" />
                         </Button>

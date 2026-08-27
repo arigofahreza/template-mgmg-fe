@@ -45,6 +45,7 @@ export function PermissionMatrix({ policies, roles, currentUserRole, onPoliciesC
   )
 
   const handleToggle = async (role: string, permId: string, permRules: { path: string; method: string }[]) => {
+    const rollbackSnapshot = policies
     const cellKey = `${role}||${permId}`
     if (pending.has(cellKey)) return
 
@@ -78,7 +79,7 @@ export function PermissionMatrix({ policies, roles, currentUserRole, onPoliciesC
       }
     } catch (e) {
       // Rollback
-      onPoliciesChange(policies)
+      onPoliciesChange(rollbackSnapshot)
       toast.error(e instanceof Error ? e.message : 'Failed to update permission')
     } finally {
       setPending(prev => { const s = new Set(prev); s.delete(cellKey); return s })
