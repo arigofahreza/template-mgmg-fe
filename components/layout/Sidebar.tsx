@@ -3,25 +3,28 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { LayoutDashboard, LayoutTemplate, LogOut, Activity, Zap, Database, MonitorPlay, Users } from 'lucide-react'
+import { LayoutDashboard, LayoutTemplate, LogOut, Activity, Zap, Database, MonitorPlay, Users, ShieldCheck } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { motion } from 'framer-motion'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { useAuth } from '@/contexts/AuthContext'
 
 const navItems = [
-  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/templates', label: 'Segment', icon: LayoutTemplate },
+  { href: '/dashboard',   label: 'Dashboard',   icon: LayoutDashboard },
+  { href: '/templates',   label: 'Segment',     icon: LayoutTemplate },
   { href: '/preferences', label: 'Preferences', icon: Users },
-  { href: '/logs', label: 'Log Explorer', icon: Activity },
-  { href: '/live-view', label: 'Live View', icon: MonitorPlay },
-  { href: '/delivery', label: 'Delivery', icon: Zap },
-  { href: '/data-source', label: 'Data Source', icon: Database },
+  { href: '/logs',        label: 'Log Explorer',icon: Activity },
+  { href: '/live-view',   label: 'Live View',   icon: MonitorPlay },
+  { href: '/delivery',    label: 'Delivery',    icon: Zap,        makerOnly: true },
+  { href: '/data-source', label: 'Data Source', icon: Database,   makerOnly: true },
+  { href: '/user-role',   label: 'User & Role', icon: ShieldCheck, superadminOnly: true },
 ]
 
 export function Sidebar() {
   const pathname = usePathname()
-  const { user, logout } = useAuth()
+  const { user, logout, role } = useAuth()
+  const isMaker = role === 'maker'
+  const isSuperAdmin = role === 'superadmin'
 
   return (
     <aside className="fixed inset-y-0 left-0 z-40 hidden lg:flex flex-col w-[240px] bg-card border-r border-border">
@@ -41,7 +44,7 @@ export function Sidebar() {
 
       {/* Navigation */}
       <nav className="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
-{navItems.map((item) => {
+{navItems.filter(item => (!item.makerOnly || isMaker) && (!item.superadminOnly || isSuperAdmin)).map((item) => {
           const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`)
           return (
             <Link

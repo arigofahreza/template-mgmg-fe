@@ -4,7 +4,7 @@ export interface User {
   id: string
   email: string
   username: string
-  role: 'maker' | 'checker'
+  role: 'maker' | 'checker' | 'superadmin'
   is_active: boolean
 }
 

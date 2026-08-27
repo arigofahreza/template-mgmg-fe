@@ -6,7 +6,7 @@ import { User, getStoredUser, clearAuthCookie } from '@/lib/auth'
 
 interface AuthContextValue {
   user: User | null
-  role: 'maker' | 'checker' | null
+  role: 'maker' | 'checker' | 'superadmin' | null
   isLoading: boolean
   logout: () => void
 }
