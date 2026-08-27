@@ -47,7 +47,7 @@ export function UserRolePage() {
       setRoles(r)
       setPolicies(p)
       setLoading(false)
-    }).catch(() => { if (!cancelled) setLoading(false) })
+    }).catch(() => { if (!cancelled) { setLoading(false); toast.error('Failed to load data') } })
     return () => { cancelled = true }
   }, [])
 
@@ -92,6 +92,8 @@ export function UserRolePage() {
       toast.error(e instanceof Error ? e.message : 'Failed to delete role')
     }
   }
+
+  if (!currentUserRole) return null
 
   if (loading) {
     return (
@@ -182,7 +184,7 @@ export function UserRolePage() {
             <PermissionMatrix
               policies={policies}
               roles={roles}
-              currentUserRole={currentUserRole ?? 'maker'}
+              currentUserRole={currentUserRole}
               onPoliciesChange={setPolicies}
             />
           </TabsContent>

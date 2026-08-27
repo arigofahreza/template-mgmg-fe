@@ -15,15 +15,14 @@ const navItems = [
   { href: '/preferences', label: 'Preferences', icon: Users },
   { href: '/logs',        label: 'Log Explorer',icon: Activity },
   { href: '/live-view',   label: 'Live View',   icon: MonitorPlay },
-  { href: '/delivery',    label: 'Delivery',    icon: Zap,        makerOnly: true },
-  { href: '/data-source', label: 'Data Source', icon: Database,   makerOnly: true },
+  { href: '/delivery',    label: 'Delivery',    icon: Zap },
+  { href: '/data-source', label: 'Data Source', icon: Database },
   { href: '/user-role',   label: 'User & Role', icon: ShieldCheck, superadminOnly: true },
 ]
 
 export function Sidebar() {
   const pathname = usePathname()
   const { user, logout, role } = useAuth()
-  const isMaker = role === 'maker'
   const isSuperAdmin = role === 'superadmin'
 
   return (
@@ -44,7 +43,7 @@ export function Sidebar() {
 
       {/* Navigation */}
       <nav className="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
-{navItems.filter(item => (!item.makerOnly || isMaker) && (!item.superadminOnly || isSuperAdmin)).map((item) => {
+{navItems.filter(item => (!item.superadminOnly || isSuperAdmin)).map((item) => {
           const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`)
           return (
             <Link
