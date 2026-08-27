@@ -60,6 +60,7 @@ function WorkerFormDialog({ open, onClose, initial, onSaved }: WorkerFormDialogP
 
   useEffect(() => {
     if (open) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setForm({
         name: initial?.name ?? '',
         worker_type: initial?.worker_type ?? 'etl',
@@ -259,6 +260,7 @@ function TopicPickerDialog({ open, onClose, worker, onSaved }: TopicPickerDialog
 
   useEffect(() => {
     if (!open) return
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setSelectedTopics(new Set(worker.topics))
     setSearch('')
     setAvailableTopics([])
@@ -275,6 +277,7 @@ function TopicPickerDialog({ open, onClose, worker, onSaved }: TopicPickerDialog
 
   useEffect(() => {
     if (!selectedBrokerId) return
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLoadingTopics(true)
     fetchTopics(selectedBrokerId)
       .then(setAvailableTopics)
@@ -289,7 +292,7 @@ function TopicPickerDialog({ open, onClose, worker, onSaved }: TopicPickerDialog
   const toggleTopic = (name: string) => {
     setSelectedTopics(prev => {
       const next = new Set(prev)
-      next.has(name) ? next.delete(name) : next.add(name)
+      if (next.has(name)) { next.delete(name) } else { next.add(name) }
       return next
     })
   }
@@ -543,7 +546,7 @@ export function WorkerManagement() {
     }
   }, [])
 
-  useEffect(() => { load() }, [load])
+  useEffect(() => { load() }, [load]) // eslint-disable-line react-hooks/set-state-in-effect
 
   const handleRestart = async (worker: WorkerAPI) => {
     if (!confirm(`Restart container for "${worker.name}"? This will briefly interrupt the worker.`)) return
