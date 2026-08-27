@@ -17,7 +17,7 @@ const navItems = [
   { href: '/live-view',   label: 'Live View',   icon: MonitorPlay },
   { href: '/delivery',    label: 'Delivery',    icon: Zap },
   { href: '/data-source', label: 'Data Source', icon: Database },
-  { href: '/workers',     label: 'Workers',     icon: Cpu,        superadminOnly: true },
+  { href: '/workers',     label: 'Workers',     icon: Cpu },
   { href: '/user-role',   label: 'User & Role', icon: ShieldCheck, superadminOnly: true },
 ]
 
